@@ -1,5 +1,8 @@
 # (chave em português, inglês, espanhol, francês). Chave terminada em ~ casa pelo começo do texto.
 ROWS = [
+    ('Jogar de novo','Play again','Jugar de nuevo','Rejouer'),
+    ('Voltar ao início','Back to start','Volver al inicio',"Retour à l'accueil"),
+    ('venceu','won','ganó','a gagné'),
 ('Básico', 'Basics', 'Básico', 'Bases'),
 ('Cartas', 'Cards', 'Cartas', 'Cartes'),
 ('Eras', 'Eras', 'Eras', 'Ères'),

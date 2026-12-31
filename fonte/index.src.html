@@ -710,6 +710,18 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;pointer
 .ulg span{display:inline-block;-webkit-text-stroke:.11em #121212;paint-order:stroke fill;text-shadow:.04em .09em 0 #121212,.03em .06em 0 #121212;margin:0 -.012em}
 .ulg.lgsp{margin:0;font-family:var(--disp);font-weight:700;font-size:min(25vw,112px)}.ulg.lgin{font-size:min(22vw,100px)}
 .acts.ab .aci{width:26px;height:26px}.rgi img{width:26px;height:26px}.seg3 button img{width:34px;height:34px}.face.back img.aci{height:40px;width:40px}
+/* ---- fim da partida: mãos, como no desenho ---- */
+#game.fim #players,#game.fim #watchers{display:none}#game.fim #stage{background:none;box-shadow:none;padding:0;margin-top:6px}
+.fmh{display:flex;align-items:center;gap:14px;margin:4px 0 18px}.fmh .av{width:84px;height:84px;font-size:38px;border:5px solid var(--ac);box-shadow:0 6px 0 #121212;flex:none}.fmh b{font-family:var(--disp);font-size:32px;line-height:1.05;color:#fff;overflow-wrap:anywhere}
+.fml{background:var(--sf);border-radius:26px;padding:10px;box-shadow:0 8px 0 #00000038}
+.fmr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px}.fmr.w{background:#2a2734}.fmr .av{width:34px;height:34px;font-size:15px;flex:none}.fmr>b{color:#fff;font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmr>i{font-style:normal;font-weight:700;font-size:12px;background:var(--ac);color:#121212;border-radius:99px;padding:3px 9px;flex:none}
+.fmc{margin-left:auto;display:flex;gap:8px;flex:none}.fmk{width:44px;height:52px;border-radius:11px;border:3px solid #fff;overflow:hidden;background:#fff;display:block}.fmk img,.fmk svg{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
+.fmk.dead{border-color:#3a3644;background:#27232f}.fmk.dead img{filter:grayscale(1) brightness(.5)}
+.fmb{position:fixed;left:0;right:0;bottom:0;padding:0 22px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-width:520px;margin:0 auto;z-index:5}
+.fmb .pri{height:68px;font-size:22px;border-radius:24px}.fmb .fmv{height:52px;border-radius:18px;background:#4a1cc2;color:#fff;box-shadow:none;border:0;font-size:15px}
+#game.fim{padding-bottom:170px}
+img.cv,.erab img{object-fit:contain!important;background:none!important;border-radius:0!important}
 </style>
 
 <script id="engine">
@@ -732,7 +744,7 @@ const ERA_SET={genesis:{d:'duque',e:'embaixador'},exodo:{d:'duque',e:'inquisidor
 const ERA_TH={
   genesis:{ed:'Gênesis',coin:['ovelha','ovelhas'],roles:{duque:'José',assassino:'Caim',capitao:'Jacó',embaixador:'Rebeca',condessa:'Noé'},racts:{},
     acts:{renda:'Pastoreio',ajuda:'Colheita',imposto:'Celeiro',extorquir:'Bênção roubada',assassinar:'Emboscada',trocar:'Disfarce',examinar:'Espiar',golpe:'Dilúvio'}},
-  exodo:{ed:'Êxodo',coin:['tijolo','tijolos'],roles:{duque:'Faraó',assassino:'Soldado do Faraó',capitao:'Capataz',inquisidor:'Espia',condessa:'Moisés'},racts:{inquisidor:'Troca'},
+  exodo:{ed:'Êxodo',coin:['tijolo','tijolos'],roles:{duque:'Faraó',assassino:'Soldado',capitao:'Capataz',inquisidor:'Espião',condessa:'Moisés'},racts:{inquisidor:'Troca'},
     acts:{renda:'Trabalho',ajuda:'Maná',imposto:'Tributo',extorquir:'Cota de tijolos',assassinar:'Perseguição',trocar:'Troca',examinar:'Espiar a terra',golpe:'Praga'}},
   reis:{ed:'Reis',coin:['siclo','siclos'],roles:{burgues:'Salomão',assassino:'Joabe',capitao:'Jezabel',benfeitor:'Profeta Natã',condessa:'Abigail'},racts:{burgues:'Riquezas',benfeitor:'Justiça'},
     acts:{renda:'Salário',ajuda:'Presente',imposto:'Imposto',extorquir:'Vinha de Nabote',assassinar:'Espada',trocar:'Troca',examinar:'Espiar',golpe:'Funda'}},
@@ -1927,7 +1939,7 @@ function renderGame(){
   if(ui.v!==S.v||ui.gid!==S.gid)ui={pick:null,sel:[],priv:null,v:S.v,gid:S.gid,endArm:false,deal:ui.deal};
   const online=mode!=='local',pend=(S.st==='ract'||S.st==='rblock')?Engine.responders(S).filter(id=>!S.passed.includes(id)):[];
   const watching=watchingNow();$('endgame').hidden=true;$('sairgame').hidden=true;if(watching&&!eyeSent)eyeBeat();renderEye();
-  const deltas=[];
+  const deltas=[];$('game').classList.toggle('fim',S.st==='over');
   setHTML($('players'),S.players.map((p,i)=>{
     const out=!Engine.alive(p),turn=S.st!=='over'&&i===S.turn;
     const tag=out?'fora':pend.includes(p.id)?'decidindo':S.passed.includes(p.id)?'passou':'';
@@ -1971,7 +1983,10 @@ function stageHTML(pend){
   const scene=(pic,big,sub)=>'<div class="scene">'+pic+'<div><div class="big">'+big+'</div>'+(sub?'<div class="mu">'+sub+'</div>':'')+'</div></div>';
   const waiting=s=>'<p class="mu wait">'+s+'</p>';
   if(S.st==='over'){
-    return scene('<div class="em sm">'+ic('trophy')+'</div>',esc(S.winner?nm(S.winner):'Ninguém')+' venceu!','Fim de jogo.')+(mode==='online'&&!isAdm()?'<button class="wide" id="again" disabled>Nova partida</button><p class="mu" style="margin-top:8px">'+(admName()?'Só '+esc(admName())+' pode começar outra partida.':'Aguardando quem criou a mesa.')+'</p>':'<button class="pri wide" id="again">Nova partida</button>');
+    const wn=S.winner&&Engine.P(S,S.winner),can=!(mode==='online'&&!isAdm());
+    return '<div class="fmh">'+(wn?av(wn.id):'')+'<b>'+esc(wn?wn.name:'Ninguém')+' venceu!</b></div>'+
+      '<div class="fml">'+S.players.slice().sort((x,y)=>(y.id===S.winner)-(x.id===S.winner)).map(q=>'<div class="fmr'+(q.id===S.winner?' w':'')+'">'+av(q.id)+'<b>'+esc(q.name)+'</b>'+(q.id===S.winner?'<i>venceu</i>':'')+'<span class="fmc">'+q.cards.map(c=>'<span class="fmk'+(c.dead?' dead':'')+'">'+pt(c.dead?c.r:(c.was||c.r),curTheme())+'</span>').join('')+'</span></div>').join('')+'</div>'+
+      '<div class="fmb"><button class="pri wide" id="again"'+(can?'':' disabled')+'>'+(can?'Jogar de novo':'Aguardando '+esc(admName()||'quem criou a mesa'))+'</button><button class="wide fmv" data-fimok="sair">Voltar ao início</button></div>';
   }
   if(S.st==='turn'){
     const mine=!online||tp.id===uid;
@@ -2032,6 +2047,7 @@ function handHTML(p,flip){
 function renderHand(){
   const online=mode!=='local',wrap=$('handwrap');
   if(S.st==='over'){
+    wrap.hidden=true;return;
     wrap.hidden=false;$('handtitle').textContent='Cartas de todo mundo';
     setHTML($('hand'),S.players.map(q=>'<p class="mu" style="margin-top:12px">'+esc(q.name)+'</p><div class="hand">'+q.cards.map(c=>cardHTML(c.dead?c.r:(c.was||c.r),c.dead?'dead':'')).join('')+'</div>').join(''));handKey='';return;
   }
@@ -2122,7 +2138,7 @@ document.addEventListener('click',e=>{
   if(d.go)closeJogar();
   if(d.install){if(installEvt){const ev=installEvt;installEvt=null;try{ev.prompt()}catch(e){}renderCfg()}return}
   if(d.cfgclose){Snd.play('tap');$('ajustes').hidden=true;return}
-  if(d.tab){tab=d.tab==='regras'&&tab==='regras'?'jogo':d.tab;Snd.play('tap');return render()}
+  if(d.tab){popKind='';tab=d.tab==='regras'&&tab==='regras'?'jogo':d.tab;Snd.play('tap');return render()}
   if(d.slot||d.theme)setTimeout(()=>{const q=d.slot?'#popin [data-role="'+d.role+'"]':'#popin [data-theme="'+d.theme+'"]',el=document.querySelector(q);if(el){el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),400)}},0);
   if(d.sw){const o=d.sw==='vfx'?Snd:Mus;o.vol=o.vol>0?0:.8;if(d.sw==='vfx')Snd.play('coin');return render()}
   if(d.tab||d.editname)popKind='';
