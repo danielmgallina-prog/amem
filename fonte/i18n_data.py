@@ -1,5 +1,7 @@
 # (chave em português, inglês, espanhol, francês). Chave terminada em ~ casa pelo começo do texto.
 ROWS = [
+('Tem novidade!', 'Something new!', '¡Hay novedades!', 'Du nouveau !'),
+('Atualizando o jogo. A partida foi encerrada para todo mundo continuar na mesma versão.', 'Updating the game. The match was ended so everyone stays on the same version.', 'Actualizando el juego. La partida terminó para que todos sigan en la misma versión.', 'Mise à jour du jeu. La partie a été arrêtée pour que tout le monde reste sur la même version.'),
 ('Como você se chama?', 'What is your name?', '¿Cómo te llamas?', 'Comment tu t’appelles ?'),
 ('Continuar', 'Continue', 'Continuar', 'Continuer'),
 ('Trocar nome', 'Change name', 'Cambiar nombre', 'Changer de nom'),
