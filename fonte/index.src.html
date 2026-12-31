@@ -1426,8 +1426,8 @@ const Mus=(()=>{
   const play=()=>{if(el&&vol>0&&!document.hidden){const p=el.play();if(p&&p.catch)p.catch(()=>{})}};
   const load=()=>{if(el||typeof Audio!=='function')return;
     try{el=new Audio('musica.mp3');el.loop=true;el.preload='auto';
-      el.addEventListener('playing',()=>{if(!has){has=true;if(!$('ajustes').hidden)renderCfg()}});
-      el.addEventListener('canplay',()=>{if(!has){has=true;if(!$('ajustes').hidden)renderCfg()}});
+      el.addEventListener('playing',()=>{if(!has){has=true;if(popKind==='opt')render()}});
+      el.addEventListener('canplay',()=>{if(!has){has=true;if(popKind==='opt')render()}});
       const c=Snd.ac();g=c.createGain();g.gain.value=vol*.5;c.createMediaElementSource(el).connect(g);g.connect(c.destination);play()}catch(e){}};
   addEventListener('pointerdown',load,{capture:true,once:true});
   document.addEventListener('visibilitychange',()=>{if(!el)return;if(document.hidden)el.pause();else{play();setTimeout(play,400);addEventListener('pointerdown',play,{capture:true,once:true})}});
