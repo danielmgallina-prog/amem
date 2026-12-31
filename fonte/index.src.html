@@ -731,8 +731,8 @@ img.cv,.erab img{object-fit:contain!important;background:none!important;border-r
 .rdb img{width:48%;height:48%;object-fit:contain;display:block;pointer-events:none}.rdb:disabled{opacity:.35;animation:none;border-color:#6b6678}.rdb:active{scale:.94}
 @keyframes rdpulse{50%{box-shadow:0 6px 0 #121212,0 0 0 9px #c8ff3e30}}
 .rdp{display:flex;align-items:center;gap:8px;margin:0 auto 14px;height:52px;min-height:0;padding:0 22px;border:0;border-radius:26px;background:var(--sf);color:#fff;font-size:18px;font-weight:700;box-shadow:0 6px 0 #121212;white-space:nowrap}.rdp img{width:24px;height:24px;object-fit:contain}
-#hand .hand.mao .card.capa{background-color:var(--ac)!important;background-image:radial-gradient(#a3e01c 3px,transparent 4px)!important;background-size:18px 18px!important;border:6px solid #fff!important}.psa~.pri{min-height:64px;font-size:21px}
-.card.capa{display:flex;align-items:center;justify-content:center;position:relative;width:100%;height:190px;box-sizing:border-box;border:6px solid #fff;border-radius:24px;box-shadow:0 8px 0 #00000055;overflow:hidden;background-color:var(--ac);background-image:radial-gradient(#a3e01c 3px,transparent 4px);background-size:18px 18px}
+#hand .hand.mao .card.capa{background-color:var(--ac)!important;background-image:radial-gradient(#0000002e 3px,transparent 4px)!important;background-size:18px 18px!important;border:6px solid #fff!important}.psa~.pri{min-height:64px;font-size:21px}
+.card.capa{display:flex;align-items:center;justify-content:center;position:relative;width:100%;height:190px;box-sizing:border-box;border:6px solid #fff;border-radius:24px;box-shadow:0 8px 0 #00000055;overflow:hidden;background-color:var(--ac);background-image:radial-gradient(#0000002e 3px,transparent 4px);background-size:18px 18px}
 .card.capa::before{content:"";position:absolute;inset:9px;border:3px solid #121212;border-radius:13px}
 .card.capa i{position:relative;font-style:normal;font-family:var(--disp);font-weight:700;font-size:56px;line-height:1;color:#fff;rotate:-8deg;text-shadow:-3px -3px 0 #121212,3px -3px 0 #121212,-3px 3px 0 #121212,3px 3px 0 #121212,0 -3px 0 #121212,0 3px 0 #121212,-3px 0 0 #121212,3px 0 0 #121212,5px 8px 0 #121212}
 #rad{position:fixed;inset:0;z-index:60;background:#121212b8;animation:rdfade .16s ease both;touch-action:none}#rad[hidden]{display:none}
@@ -2263,14 +2263,14 @@ function checkUpdate(){
   if(updating||typeof fetch!=='function'||!/^https?:$/.test(location.protocol))return;
   fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
     if(!j||typeof j.v!=='string'||j.v===BUILD||updating)return;
-    /* não insiste na mesma versão antes de 10 minutos: se a página nova ainda não chegou, evita ficar recarregando sem parar */
+    /* não insiste na mesma versão antes de 1 minuto: se a página nova ainda não chegou, evita ficar recarregando sem parar */
     let last=null;try{last=JSON.parse(ls.get('amem.upd')||'null')}catch(e){}
-    if(last&&last.v===j.v&&Date.now()-last.t<6e5)return;
+    if(last&&last.v===j.v&&Date.now()-last.t<6e4)return;
     ls.set('amem.upd',JSON.stringify({v:j.v,t:Date.now()}));
     updating=true;$('upd').hidden=false;Snd.play('shuffle');ls.set('amem.build',j.v);
     try{ls.del?ls.del('amem.g.local'):localStorage.removeItem('amem.g.local');localStorage.removeItem('amem.treino')}catch(e){}
     try{if(mode==='online'&&gameRef&&S&&S.phase==='play')gameRef.delete().catch(()=>{})}catch(e){}
-    setTimeout(()=>{try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.update()))}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.v)+location.hash)},3100);
+    setTimeout(()=>{try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.update()))}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.v)+'-'+Date.now().toString(36)+location.hash)},3100);
   }).catch(()=>{});
 }
 /* versão nova aberta direto (link ou recarregar): mostra a novidade uma vez */
@@ -2285,7 +2285,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(!$
 addEventListener('appinstalled',()=>{installEvt=null;if(!$('ajustes').hidden)renderCfg()});
 const standalone=()=>!!((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true);
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent||'');
-if('serviceWorker' in navigator&&location.protocol==='https:')try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+if('serviceWorker' in navigator&&location.protocol==='https:')try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
 const installHTML=()=>standalone()?'':installEvt?'<button class="wide" data-install="1">'+ic('phone')+' '+'Instalar app'+'</button>':'';
 /* ---------- ajustes ---------- */
 const cfgRow=(l,id,v,icn)=>'<label class="sl"><span>'+ic(icn)+' '+l+'<em id="'+id+'n">'+Math.round(v*100)+'</em></span><input type="range" id="'+id+'" min="0" max="100" step="5" value="'+Math.round(v*100)+'" aria-label="Volume: '+l+'"></label>';
