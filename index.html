@@ -558,10 +558,13 @@ main>div>section.hm:not(#game),main>section.hm{background:none;box-shadow:none;p
 .hn i{width:6px;height:6px;border-radius:3px;background:transparent}.hn.on i{background:var(--ac)}
 #brand.lg2{font-size:28px;color:var(--ac);rotate:-4deg;-webkit-text-stroke:5px #121212;paint-order:stroke fill;text-shadow:2px 4px 0 #121212;padding:4px 16px 10px 8px;overflow:visible;text-overflow:clip;line-height:1.1}
 #upd .in{gap:26px}#upd h1{margin:0;font-size:26px}
-.ulg{font-size:min(24vw,112px);font-family:var(--disp);font-weight:700;letter-spacing:.3px}.ulg span{animation:ulj 1.5s calc(var(--n)*.12s) cubic-bezier(.3,0,.3,1) infinite both}
-@keyframes ulj{0%,40%,100%{transform:translateY(0) scale(1)}18%{transform:translateY(-30px) scale(1.08,.94)}30%{transform:translateY(4px) scale(.96,1.05)}}
-.ulg span:last-child{animation:ulq 1.5s .48s cubic-bezier(.3,0,.3,1) infinite both}
-@keyframes ulq{0%,45%,100%{transform:translateY(0) rotate(0)}22%{transform:translateY(-34px) rotate(180deg)}40%{transform:translateY(0) rotate(360deg)}}
+.ulg{font-size:min(24vw,112px);font-family:var(--disp);font-weight:700;letter-spacing:.3px}.ulg{will-change:transform;animation:ulin .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes ulin{from{opacity:0;transform:translate3d(0,24px,0)}}
+.ulg span{will-change:transform;backface-visibility:hidden;animation:ulw 1.1s calc(var(--n)*-.16s) ease-in-out infinite alternate}
+@keyframes ulw{from{transform:translate3d(0,9px,0)}to{transform:translate3d(0,-13px,0)}}
+.ulg span:last-child{transform-origin:50% 85%;animation:ulq 1.1s -.3s ease-in-out infinite alternate}
+@keyframes ulq{from{transform:translate3d(0,6px,0) rotate(-16deg)}to{transform:translate3d(0,-12px,0) rotate(16deg)}}
+#upd{transition:opacity .28s ease}#upd.sai{opacity:0}#upd h1{animation:ulin .5s .12s cubic-bezier(.22,1,.36,1) both}
 .nmr{width:100%;border:0;color:#fff;text-align:left;margin:0 0 10px;min-height:68px}.cm .nmr{background:var(--sf);box-shadow:0 6px 0 #00000038;border-radius:24px;padding:12px 14px}
 .nma{display:flex}.nma .av{width:36px;height:36px;font-size:16px;margin-left:-10px;border:3px solid var(--sf)}.nma .av:first-child{margin-left:0}.nma:empty{display:none}
 .nmg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nmg input{min-height:52px;font-size:17px;border-radius:16px;min-width:0}
@@ -1944,7 +1947,7 @@ function renderPriv(){
 }
 
 /* ---------- versão nova no ar: encerra a partida e recarrega todo mundo, para ninguém ficar preso entre duas versões ---------- */
-const BUILD='20261231-0745-1756da';let updating=false;
+const BUILD='20261231-0747-a0e8be';let updating=false;
 function checkUpdate(){
   if(updating||typeof fetch!=='function'||!/^https?:$/.test(location.protocol))return;
   fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1960,8 +1963,9 @@ function checkUpdate(){
   }).catch(()=>{});
 }
 /* versão nova aberta direto (link ou recarregar): mostra a novidade uma vez */
-try{const pb=ls.get('amem.build');if(pb&&pb!==BUILD&&location.hash!=='#atualizacao'){$('upd').hidden=false;setTimeout(()=>{$('upd').hidden=true},2600)}ls.set('amem.build',BUILD)}catch(e){}
-if(location.hash==='#atualizacao'){$('upd').hidden=false;setTimeout(()=>{$('upd').hidden=true;history.replaceState(null,'',location.pathname)},6000)}
+const updShow=ms=>{const go=()=>{const u=$('upd');u.classList.remove('sai');u.hidden=false;setTimeout(()=>{u.classList.add('sai');setTimeout(()=>{u.hidden=true;u.classList.remove('sai')},300)},ms)};const f=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();f.then(()=>requestAnimationFrame(()=>requestAnimationFrame(go)))};
+try{const pb=ls.get('amem.build');if(pb&&pb!==BUILD&&location.hash!=='#atualizacao')updShow(2600);ls.set('amem.build',BUILD)}catch(e){}
+if(location.hash==='#atualizacao'){updShow(6000);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 setTimeout(checkUpdate,6000);setInterval(checkUpdate,45000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 /* ---------- app instalável ---------- */
