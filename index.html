@@ -640,7 +640,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;pointer
 .blt{position:relative;flex:0 1 auto;background:#fff;color:#121212;border-radius:18px 18px 18px 6px;padding:11px 14px 13px;font-size:16px;font-weight:700;line-height:1.25;margin-top:6px}
 .blt .avl{position:absolute;right:-12px;bottom:-14px;background:#121212;border:2.500px solid var(--ac);border-radius:14px;padding:3px 9px;font-size:14px}
 .stack.rx{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stack.rx button{min-height:54px;border-radius:18px;border:0;background:var(--sf2);color:#fff;font-size:17px;font-weight:700;box-shadow:none}
-.stack.rx .amem{grid-column:1/-1;min-height:68px;border-radius:22px;background:var(--ac);color:#121212;font-size:26px;box-shadow:0 7px 0 #7a9c1f}.stack.rx button:only-child{grid-column:1/-1}
+.stack.rx .amem{grid-column:1/-1;min-height:68px;border-radius:22px;background:var(--ac);color:#121212;font-size:26px;box-shadow:0 7px 0 color-mix(in srgb,var(--ac) 62%,#121212)}.stack.rx button:only-child{grid-column:1/-1}
 #game #handwrap{background:none;box-shadow:none;padding:0;margin-top:18px}#game #handtitle{display:none}
 .hand.mao{display:flex;justify-content:center;gap:0;padding:10px 0 6px}.hand.mao .cell{width:134px;flex:none}
 .hand.mao .cell:nth-child(1){rotate:-6deg;translate:6px 0}.hand.mao .cell:nth-child(2){rotate:5deg;translate:-6px 6px}
@@ -772,7 +772,7 @@ img.cv,.erab img{object-fit:contain!important;background:none!important;border-r
 /* ---- troca de cartas: todas na mesma linha, sem rolar ---- */
 .hand.xch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;align-items:start}.hand.xch.n2{grid-template-columns:repeat(2,minmax(0,150px));justify-content:center}.hand.xch.n4{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
 .hand.xch .cell{width:auto;rotate:none;translate:none;display:grid;gap:8px}
-.hand.xch .card{border:4px solid #fff;border-radius:16px;box-shadow:0 5px 0 #00000055;width:100%}.hand.xch .card.sel{border-color:var(--ac);box-shadow:0 5px 0 #7a9c1f;translate:0 -6px}
+.hand.xch .card{border:4px solid #fff;border-radius:16px;box-shadow:0 5px 0 #00000055;width:100%}.hand.xch .card.sel{border-color:var(--ac);box-shadow:0 5px 0 color-mix(in srgb,var(--ac) 62%,#121212);translate:0 -6px}
 .hand.xch .card .pt{aspect-ratio:auto;height:118px;display:block}.hand.xch.n4 .card .pt{height:92px}.hand.xch .card .pt img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
 .hand.xch .card .cap{padding:6px 2px 7px}.hand.xch .card .cap b{display:block;font-size:12px;line-height:1.05;white-space:normal}.hand.xch.n4 .card .cap b{font-size:10.5px}
 .hand.xch .pick{min-height:42px;padding:0 4px;border-radius:14px;font-size:13px;line-height:1.05;width:100%}.hand.xch.n4 .pick{font-size:11.5px}.hand.xch .pick.on{background:var(--ac);color:#121212}
@@ -787,6 +787,10 @@ img.cv,.erab img{object-fit:contain!important;background:none!important;border-r
 .sala #gcfg2 .cfr{display:flex;align-items:center;gap:12px;width:100%;min-height:0;margin:0;padding:10px 0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;text-align:left;opacity:1}.sala #gcfg2 .cfr+.cfr{border-top:2px solid var(--sf2)}
 .sala #gcfg2 .cv,.sala #gcfg2 .sct{width:44px;height:44px;flex:none}.sct{border-radius:12px;overflow:hidden;display:block}.sct img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}.sala #gcfg2 .cft b{font-size:18px}
 .sala #lobbynote:empty{display:none}
+#erab{width:100%;min-height:0;border:0;box-shadow:none;text-align:left;font-family:inherit}
+.rge{display:flex;align-items:center;gap:14px;width:100%;min-height:0;margin:0 0 10px;padding:10px 16px 10px 12px;border:0;border-radius:24px;background:var(--sf);color:#fff;text-align:left;box-shadow:0 6px 0 #00000038}
+.rge .cv{width:52px;height:52px;flex:none}.rge b{flex:1;font-size:20px;font-weight:700}.rge span{color:var(--mu);font-size:14px;font-weight:600}
+.rgp .rgt.rgw{margin:0;font-size:17px;color:#fff}.cft small.rgq{color:var(--ac)}
 .lgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lgs button{padding:12px 6px;font-size:15px}.lgs button.on{background:var(--ac);color:#111}
 </style>
 
@@ -811,11 +815,11 @@ const ERA_TH={
   genesis:{ed:'Gênesis',coin:['ovelha','ovelhas'],roles:{duque:'José',assassino:'Caim',capitao:'Jacó',embaixador:'Rebeca',condessa:'Noé'},racts:{},
     acts:{renda:'Pastoreio',ajuda:'Colheita',imposto:'Celeiro',extorquir:'Engano',assassinar:'Emboscada',trocar:'Disfarce',examinar:'Espiar',golpe:'Dilúvio'}},
   exodo:{ed:'Êxodo',coin:['tijolo','tijolos'],roles:{duque:'Faraó',assassino:'Soldado',capitao:'Capataz',inquisidor:'Espião',condessa:'Moisés'},racts:{inquisidor:'Troca'},
-    acts:{renda:'Trabalho',ajuda:'Maná',imposto:'Tributo',extorquir:'Tijolos',assassinar:'Perseguição',trocar:'Troca',examinar:'Espiar',golpe:'Praga'}},
+    acts:{renda:'Trabalho',ajuda:'Maná',imposto:'Tributo',extorquir:'Tijolos',assassinar:'Lança',trocar:'Troca',examinar:'Espiar',golpe:'Praga'}},
   reis:{ed:'Reis',coin:['siclo','siclos'],roles:{burgues:'Salomão',assassino:'Joabe',capitao:'Jezabel',benfeitor:'Profeta Natã',condessa:'Abigail'},racts:{burgues:'Riquezas',benfeitor:'Justiça'},
     acts:{renda:'Salário',ajuda:'Presente',imposto:'Imposto',extorquir:'Vinha',assassinar:'Espada',trocar:'Troca',examinar:'Espiar',golpe:'Funda'}},
   exilio:{ed:'Exílio',coin:['dárico','dáricos'],roles:{burocrata:'Daniel',assassino:'Hamã',capitao:'Nabucodonosor',bufao:'Mardoqueu',condessa:'Ester'},racts:{burocrata:'Gestão',bufao:'Virada'},
-    acts:{renda:'Ração',ajuda:'Favor',imposto:'Imposto',extorquir:'Saque',assassinar:'Decreto',trocar:'Troca',examinar:'Espiar',golpe:'Cova'}},
+    acts:{renda:'Ração',ajuda:'Favor',imposto:'Imposto',extorquir:'Saque',assassinar:'Trama',trocar:'Troca',examinar:'Espiar',golpe:'Cova'}},
   atos:{ed:'Atos',coin:['denário','denários'],roles:{especulador:'Ananias',assassino:'Saulo',capitao:'Simão, o Mago',socialista:'Barnabé',condessa:'Gamaliel'},racts:{especulador:'Dobro',socialista:'Partilha'},
     acts:{renda:'Trabalho',ajuda:'Coleta',imposto:'Imposto',extorquir:'Truque',assassinar:'Perseguição',trocar:'Troca',examinar:'Espiar',golpe:'Naufrágio'}}
 };
@@ -1396,14 +1400,14 @@ const ERA_TX={
   info:{duque:'Enche os celeiros: +3 ovelhas. Bloqueia colheita.',assassino:'Paga 3 e arma uma emboscada: tira uma carta de alguém.',capitao:'Toma a bênção: pega 2 ovelhas de alguém. Bloqueia engano.',embaixador:'Arma o disfarce: troca cartas com o baralho. Bloqueia engano.',condessa:'Abre a arca e bloqueia a emboscada.'},rverb:{},
   verb:{renda:'pastorear',ajuda:'fazer a colheita',imposto:'encher os celeiros',extorquir:'tomar a bênção de',assassinar:'armar emboscada contra',trocar:'armar um disfarce',examinar:'espiar',golpe:'mandar o dilúvio sobre'}},
  exodo:{sub:'Do Egito ao deserto, cada um por si. Duas cartas na mão, e quem ficar por último vence.',lose:'carta',
-  info:{duque:'Cobra tributo: +3 tijolos. Bloqueia maná.',assassino:'Paga 3 e sai em perseguição: tira uma carta de alguém.',capitao:'Cobra a cota: pega 2 tijolos de alguém. Bloqueia tijolos.',inquisidor:'Troca 1 carta com o baralho, ou espia uma carta de alguém e pode mandar trocar. Bloqueia tijolos.',condessa:'Abre o mar e bloqueia a perseguição.'},rverb:{inquisidor:_L('trocar uma carta')},
-  verb:{renda:'trabalhar',ajuda:'recolher maná',imposto:'cobrar tributo',extorquir:'cobrar a cota de',assassinar:'perseguir',trocar:_L('trocar cartas'),examinar:'espiar',golpe:'mandar uma praga em'}},
+  info:{duque:'Cobra tributo: +3 tijolos. Bloqueia maná.',assassino:'Paga 3 e ataca com a lança: tira uma carta de alguém.',capitao:'Cobra a cota: pega 2 tijolos de alguém. Bloqueia tijolos.',inquisidor:'Troca 1 carta com o baralho, ou espia uma carta de alguém e pode mandar trocar. Bloqueia tijolos.',condessa:'Abre o mar e bloqueia a lança.'},rverb:{inquisidor:_L('trocar uma carta')},
+  verb:{renda:'trabalhar',ajuda:'recolher maná',imposto:'cobrar tributo',extorquir:'cobrar a cota de',assassinar:'atacar com a lança',trocar:_L('trocar cartas'),examinar:'espiar',golpe:'mandar uma praga em'}},
  reis:{sub:'Trono, vinha e espada. Duas cartas na mão, e quem ficar por último vence.',lose:'carta',
   info:{burgues:'Recebe riquezas: +4 siclos, mas quem disser que também é Salomão leva 1 dos seus. Bloqueia presente.',assassino:'Paga 3 e puxa a espada: tira uma carta de alguém.',capitao:'Toma a vinha: pega 2 siclos de alguém. Bloqueia vinha.',benfeitor:'Faz justiça: tira 3 siclos de quem tem mais e dá a quem tem menos. Bloqueia vinha.',condessa:'Apazigua e bloqueia a espada.'},rverb:{burgues:'receber riquezas',benfeitor:'fazer justiça'},
   verb:{renda:'receber salário',ajuda:'pedir presente',imposto:_L('cobrar imposto'),extorquir:'tomar a vinha de',assassinar:'puxar a espada contra',trocar:_L('trocar cartas'),examinar:'espiar',golpe:'acertar a funda em'}},
  exilio:{sub:'Na corte de reis estrangeiros, quem engana melhor sobrevive. Duas cartas na mão, e quem ficar por último vence.',lose:'carta',
-  info:{burocrata:'Administra 3 dáricos, fica com 2 e dá 1 a alguém. Bloqueia favor.',assassino:'Paga 3 e sela um decreto: tira uma carta de alguém.',capitao:'Saqueia: pega 2 dáricos de alguém. Bloqueia saque.',bufao:'Pega 1 carta do baralho e 1 de alguém, fica com as que quiser e devolve as outras. Bloqueia saque e outro Mardoqueu.',condessa:'Intercede junto ao rei e bloqueia o decreto.'},rverb:{burocrata:'administrar e dar 1 talento a',bufao:'virar o jogo com'},
-  verb:{renda:'receber ração',ajuda:'pedir favor do rei',imposto:_L('cobrar imposto'),extorquir:'saquear',assassinar:'selar decreto contra',trocar:_L('trocar cartas'),examinar:'espiar',golpe:'jogar na cova dos leões'}},
+  info:{burocrata:'Administra 3 dáricos, fica com 2 e dá 1 a alguém. Bloqueia favor.',assassino:'Paga 3 e arma uma trama: tira uma carta de alguém.',capitao:'Saqueia: pega 2 dáricos de alguém. Bloqueia saque.',bufao:'Pega 1 carta do baralho e 1 de alguém, fica com as que quiser e devolve as outras. Bloqueia saque e outro Mardoqueu.',condessa:'Intercede junto ao rei e bloqueia a trama.'},rverb:{burocrata:'administrar e dar 1 dárico a',bufao:'virar o jogo com'},
+  verb:{renda:'receber ração',ajuda:'pedir favor do rei',imposto:_L('cobrar imposto'),extorquir:'saquear',assassinar:'armar uma trama contra',trocar:_L('trocar cartas'),examinar:'espiar',golpe:'jogar na cova dos leões'}},
  atos:{sub:'A igreja começou, e o blefe também. Duas cartas na mão, e quem ficar por último vence.',lose:'carta',
   info:{especulador:'Promete em dobro: dobra seus denários (até +5). Se for blefe, quem contestou leva tudo. Bloqueia coleta.',assassino:'Paga 3 e persegue: tira uma carta de alguém.',capitao:'Faz um truque: pega 2 denários de alguém. Bloqueia truque.',socialista:'Partilha: pega 1 carta de cada um, fica com as que quiser e devolve uma para cada. Bloqueia truque.',condessa:'Aconselha o conselho e bloqueia a perseguição.'},rverb:{especulador:'prometer em dobro',socialista:'pôr tudo em comum'},
   verb:{renda:'trabalhar',ajuda:'pedir coleta',imposto:_L('cobrar imposto'),extorquir:'fazer um truque em',assassinar:'perseguir',trocar:_L('trocar cartas'),examinar:'espiar',golpe:'causar naufrágio a'}}
@@ -1625,15 +1629,15 @@ function renderHome(){
     '':'');
 }
 
-let rgTab='basico';
+let rgTab='basico',rgEra='';
 function renderRules(){
-  const th=curTheme(),x=X(),t=T(),G=Engine.setOf(S&&S.phase==='play'?S:{set:gset}),k=th+'|'+G.roles.join()+'|'+rgTab;
+  const th=curTheme(),t=TH.crente,G=Engine.setOf(S&&S.phase==='play'?S:{set:gset}),k=th+'|'+G.roles.join()+'|'+rgTab+'|'+rgEra+'|'+!!(S&&S.phase==='play');
   if($('regras').dataset.k===k)return;$('regras').dataset.k=k;$('regras').classList.add('cm');
-  const c=t.coin,D=RN(G.ds[0]),E=RN(G.es[0]),C=RN('capitao'),A=RN('assassino'),Q=RN('condessa');
+  const c=t.coin,D=t.roles.duque,E=t.roles.embaixador,C=t.roles.capitao,A=t.roles.assassino,Q=t.roles.condessa;
   const ac=(key,d,v)=>'<div class="rgl"><span class="rgi"><img src="img/ui/ac-'+ACI[key]+'.png" alt=""></span><span class="cft"><b>'+t.acts[key]+'</b><small>'+d+'</small></span>'+(v?'<span class="avl">'+v+ic('coin')+'</span>':'')+'</div>';
   const ch=(r,tt)=>'<div class="rgl">'+pt(r,tt||th)+'<span class="cft"><b>'+esc(TH[tt||th].roles[r])+'</b><small>'+esc(TX[tt||th].info[r])+'</small></span></div>';
   const pan=(tit,body)=>'<div class="cfb rgp"><p class="trt">'+tit+'</p>'+body+'</div>';
-  let h=_L('<button class="back" data-tab="jogo">‹ Voltar</button><h1>Como jogar</h1><div class="rgs">')+[['basico',_L('Básico')],['cartas',_L('Cartas')],['eras','Eras']].map(q=>'<button data-rg="'+q[0]+'" aria-pressed="'+(rgTab===q[0])+'">'+q[1]+'</button>').join('')+'</div>';
+  let h='<button class="back" '+(rgTab==='eras'&&rgEra&&!(S&&S.phase==='play')?'data-rgera="lista"':'data-tab="jogo"')+_L('>‹ Voltar</button><h1>Como jogar</h1><div class="rgs">')+[['basico',_L('Básico')],['cartas',_L('Cartas')],['eras','Eras']].map(q=>'<button data-rg="'+q[0]+'" aria-pressed="'+(rgTab===q[0])+'">'+q[1]+'</button>').join('')+'</div>';
   if(rgTab==='basico')h+=_L('<p class="rgo">Cada um começa com 2 cartas fechadas e 2 ')+c[1]+'. Ganha quem ficar por último com carta.</p>'+
     pan(_L('Na sua vez, escolha uma ação'),ac('renda',_L('Ninguém bloqueia'),'+1')+ac('ajuda',D+_L(' bloqueia'),'+2')+ac('imposto',_L('Só ')+D,'+3')+ac('extorquir',_L('Só ')+C+': pega 2 de alguém. '+C+_L(' ou ')+E+' bloqueiam','+2')+ac('assassinar',_L('Só ')+A+': o alvo perde uma carta. '+Q+_L(' bloqueia'),'−3')+ac('trocar',_L('Só ')+E+': troca cartas com o baralho','')+ac('golpe','O alvo perde uma carta. Ninguém bloqueia. Com 10 '+c[1]+' é obrigatória','−7'))+
     pan(_L('Blefe'),'<p class="rgt">Você pode dizer que é qualquer carta, tendo ou não. Bloqueio também pode ser blefe.</p>')+
@@ -1641,7 +1645,8 @@ function renderRules(){
     pan(_L('Perder carta'),_L('<p class="rgt">Carta perdida fica aberta na mesa. Quem perde as duas sai do jogo.</p>'));
   else if(rgTab==='cartas')h+=(ERA_SET[th]?pan('Cartas desta era',G.roles.map(r=>ch(r)).join('')):
     pan(_L('Sempre na mesa'),['assassino','capitao','condessa'].map(r=>ch(r)).join(''))+pan(_L('Clássico'),['duque','embaixador'].map(r=>ch(r)).join(''))+pan(_L('Pacote Reforma'),ch('inquisidor'))+pan(_L('Pacote Missões'),['bufao','socialista','benfeitor'].map(r=>ch(r)).join(''))+pan(_L('Pacote Avivamento'),['burocrata','burgues','especulador'].map(r=>ch(r)).join('')));
-  else h+='<p class="rgo">Cada era tem cinco personagens e uma regra só dela.</p>'+['crente',...ERAS.filter(q=>q!=='crente')].map(q=>{const R=Engine.setOf({set:ERA_SET[q]||{d:'duque',e:'embaixador'}}).roles;return '<div class="cfb rgp"><div class="rgl"><img class="cv" src="'+COVER(q)+'" alt=""><span class="cft"><b>'+esc(TH[q].ed)+'</b><small>'+R.map(r=>esc(TH[q].roles[r])).join(', ')+'</small></span></div><p class="rgt">'+ERA_RULE[q]+'</p></div>'}).join('');
+  else if(rgEra)h+='<button class="rge" data-rgera="lista"><img class="cv" src="'+COVER(rgEra)+'" alt=""><b>'+esc(TH[rgEra].ed)+'</b>'+(S&&S.phase==='play'?'<span>Ver todas</span>':'')+'</button>'+eraHelp(rgEra);
+  else h+=['crente',...ERAS.filter(q=>q!=='crente')].map(q=>'<button class="rge" data-rgera="'+q+'"><img class="cv" src="'+COVER(q)+'" alt=""><b>'+esc(TH[q].ed)+'</b>'+CHEV+'</button>').join('');
   $('regras').innerHTML=h;
 }
 
@@ -2109,7 +2114,7 @@ function renderGame(){
   }
   S.players.forEach(p=>{prevCoins[p.id]=p.coins});
   {const w=mode==='online'?lobby.filter(q=>!Engine.P(S,q.id)):[];let el=$('watchers');if(!el){el=document.createElement('div');el.id='watchers';el.className='watch';$('players').after(el)}el.hidden=!w.length;setHTML(el,w.length?ic('eye')+' '+_L('Assistindo: ')+w.map(q=>esc(q.name)).join(', '):'')}
-  {let eb=$('erab');if(!eb){eb=document.createElement('div');eb.id='erab';$('players').after(eb)}const eh=eraBar();eb.hidden=!eh||S.st==='over';setHTML(eb,eh)}
+  {let eb=$('erab');if(!eb){eb=document.createElement('button');eb.id='erab';eb.dataset.ajudaera='1';$('players').after(eb)}const eh=eraBar();eb.hidden=!eh||S.st==='over';setHTML(eb,eh)}
   if(S.st==='over'&&vitSeen!==S.gid&&(showing||queue.length)){clearTimeout(vitWait);vitWait=setTimeout(render,250)}
   else if(S.st==='over'&&vitSeen!==S.gid){vitSeen=S.gid;const w=S.winner&&Engine.P(S,S.winner);
     if(w){setHTML($('vitin'),'<div class="vtcf" aria-hidden="true"><i style="left:44%;width:8px;height:14px;background:#ffd83d;border-radius:2px;animation-duration:4.21s;animation-delay:-0.33s"></i><i style="left:77%;width:8px;height:18px;background:#5cc8ff;border-radius:2px;animation-duration:2.59s;animation-delay:-1.46s"></i><i style="left:33%;width:8px;height:18px;background:#fff;border-radius:2px;animation-duration:4.22s;animation-delay:-0.43s"></i><i style="left:31%;width:12px;height:18px;background:#ff6b9d;border-radius:2px;animation-duration:3.67s;animation-delay:-1.39s"></i><i style="left:31%;width:8px;height:18px;background:#5cc8ff;border-radius:2px;animation-duration:3.32s;animation-delay:-1.89s"></i><i style="left:76%;width:10px;height:18px;background:#5cc8ff;border-radius:2px;animation-duration:3.68s;animation-delay:-2.24s"></i><i style="left:50%;width:8px;height:18px;background:#ffd83d;border-radius:6px;animation-duration:2.53s;animation-delay:-0.72s"></i><i style="left:90%;width:12px;height:14px;background:#c8ff3e;border-radius:2px;animation-duration:3.69s;animation-delay:-1.59s"></i><i style="left:41%;width:8px;height:8px;background:#5cc8ff;border-radius:2px;animation-duration:3.66s;animation-delay:-1.84s"></i><i style="left:46%;width:12px;height:14px;background:#c8ff3e;border-radius:6px;animation-duration:4.56s;animation-delay:-0.41s"></i><i style="left:56%;width:8px;height:14px;background:#5cc8ff;border-radius:2px;animation-duration:3.33s;animation-delay:-3.37s"></i><i style="left:12%;width:12px;height:18px;background:#c8ff3e;border-radius:2px;animation-duration:3.93s;animation-delay:-2.08s"></i><i style="left:77%;width:10px;height:8px;background:#ffd83d;border-radius:2px;animation-duration:3.44s;animation-delay:-2.32s"></i><i style="left:10%;width:12px;height:18px;background:#c8ff3e;border-radius:6px;animation-duration:3.67s;animation-delay:-2.38s"></i><i style="left:60%;width:10px;height:18px;background:#fff;border-radius:6px;animation-duration:3.16s;animation-delay:-3.29s"></i><i style="left:48%;width:8px;height:18px;background:#ffd83d;border-radius:2px;animation-duration:2.53s;animation-delay:-2.69s"></i><i style="left:19%;width:12px;height:8px;background:#fff;border-radius:2px;animation-duration:4.42s;animation-delay:-1.74s"></i><i style="left:24%;width:10px;height:14px;background:#ff6b9d;border-radius:2px;animation-duration:4.34s;animation-delay:-2.87s"></i><i style="left:73%;width:10px;height:18px;background:#fff;border-radius:2px;animation-duration:3.90s;animation-delay:-1.33s"></i><i style="left:32%;width:8px;height:8px;background:#5cc8ff;border-radius:2px;animation-duration:2.91s;animation-delay:-0.82s"></i><i style="left:65%;width:12px;height:8px;background:#c8ff3e;border-radius:2px;animation-duration:2.41s;animation-delay:-1.47s"></i><i style="left:50%;width:12px;height:18px;background:#c8ff3e;border-radius:2px;animation-duration:3.92s;animation-delay:-1.80s"></i></div><div class="vtm"><h1 class="vtt">'+esc(w.name)+_L('<br>venceu!</h1><span class="vtw"><i class="vtr"></i><span class="vta" style="background:')+HUES[seat(w.id)%6]+'">'+esc(w.name[0].toUpperCase())+'</span></span><div class="vcs">'+w.cards.map(c=>pt(c.dead?c.r:(c.was||c.r),curTheme())).join('')+_L('</div></div><button class="pri jb" data-vitclose="1">Continuar</button>'));$('vit').hidden=false}}
@@ -2202,12 +2207,49 @@ function eraBar(){const e=S&&S.era;if(!e)return '';const I=n=>'<img src="img/ui/
   if(e.k==='exilio')return I('decreto')+'<b>'+esc((DECT[e.dec]||(()=>''))())+'</b>';
   if(e.k==='atos')return I('tesouro')+'<b>Tesouro</b><span>'+e.pot+' '+T().coin[e.pot===1?0:1]+'</span>';
   return ''}
-const ERA_RULE={crente:'O jogo base: último com carta vence.',
-  genesis:'Fartura e fome. Três voltas de fartura (tudo que rende dá +1) e três de fome (o pastoreio não rende e cada um paga 1 ovelha por volta). Quem não tem como pagar perde uma carta.',
-  exodo:'A travessia. Marchar custa 2 tijolos e anda 2 passos; quem chega ao passo 10 vence. O Faraó pode perseguir e fazer alguém recuar 2. Cada carta perdida é uma praga: quem está na frente recua 1 e a Praga fica 1 mais barata (até 4).',
-  reis:'O trono. Quem dá a Funda toma a coroa. O rei recebe 1 siclo de cada um no começo da sua vez, mas não pode bloquear. Quem tira uma carta do rei herda a coroa. Quem começar a vez como rei quatro vezes seguidas vence.',
-  exilio:'Os decretos. A cada volta o rei baixa um decreto que vale para todos: uma ação proibida, um preço diferente, ninguém bloqueia ou blefe pego paga 2.',
-  atos:'Tudo em comum. O que se paga vai para o tesouro, e ninguém guarda mais de 8 denários (o que passa vai para o tesouro). Quem pega um blefe leva o tesouro inteiro; quem acusa errado paga 2 para ele.'};
+/* ajuda das eras: como vence, o que a era muda e o que faz cada botão */
+const ERA_WIN={crente:'Fique por último com carta na mão.',genesis:'Fique por último com carta na mão.',
+  exodo:'Chegue ao passo '+Engine.GOAL+' ou fique por último com carta na mão.',
+  reis:'Comece a sua vez como rei '+Engine.KR+' vezes seguidas ou fique por último com carta na mão.',
+  exilio:'Fique por último com carta na mão.',atos:'Fique por último com carta na mão.'};
+const ERA_LAW={
+  genesis:[['fartura',_L('Fartura'),'Por 3 voltas, Pastoreio, Colheita e Celeiro rendem 1 a mais.'],['fome','Fome','Nas 3 voltas seguintes, Pastoreio não rende e cada um paga 1 ovelha por volta. Quem não tem ovelha perde uma carta.']],
+  exodo:[['marchar','Travessia','Cada um anda na trilha até o mar.'],['praga','Pragas','Cada carta perdida é uma praga: quem está na frente recua 1 passo e o botão Praga fica 1 mais barato, até 4.']],
+  reis:[['coroa2','Coroa','Quem usa a Funda vira rei. Quem tira uma carta do rei fica com a coroa.'],['tributo','Tributo','No começo da vez dele, o rei recebe 1 siclo de cada um. Em troca, não pode bloquear.']],
+  exilio:[['decreto','Decreto da volta','Muda a cada volta e vale para todos: Ração vale 2, Cova custa 5, ninguém pede Favor, ninguém faz Saque, ninguém bloqueia ou blefe pego paga 2.']],
+  atos:[['tesouro','Tesouro','Tudo que se paga vai para lá. Quem pega um blefe leva tudo; quem duvida e erra paga 2 para ele.'],['proibido','Limite','Ninguém guarda mais de '+Engine.CAP+' denários. O que passa vai para o tesouro.']]};
+const eraMock=q=>({theme:q,set:ERA_SET[q]||{d:'duque',e:'embaixador'},players:[],era:ERA_SET[q]?{k:q,pragas:0}:null});
+function eraBtn(q,k){
+  const M=eraMock(q),D=Engine.A(M,k),b=Engine.baseOf(k),t=TH[q],R=t.roles,G=Engine.setOf(M),c=t.coin,W=R[G.ds[0]],Z=R[G.es[0]],C=R.capitao,Q=R.condessa;
+  const N=(n,x)=>n+' '+c[n===1?0:1],nb=' Ninguém bloqueia.';
+  let d='',v='';
+  if(b==='renda'){d='Pega '+N(1)+'.'+(q==='genesis'?' Na fartura são 2; na fome, nada.':'')+nb;v='+1'}
+  else if(b==='ajuda'){d='Pega '+N(2)+'.'+(q==='genesis'?' Na fartura são 3.':'')+' '+W+_L(' bloqueia.');v='+2'}
+  else if(b==='imposto'){
+    if(D.role==='duque'){d='Pega '+N(3)+'.'+(q==='genesis'?' Na fartura são 4.':'')+nb;v='+3'}
+    if(D.role==='burgues'){d='Pega '+N(4)+', mas cada um que disser que também é '+W+' leva 1.'+nb;v='+4'}
+    if(D.role==='burocrata'){d='Fica com '+N(2)+' e dá 1 a alguém.'+nb;v='+2'}
+    if(D.role==='especulador')d='Dobra o que você tem, ganhando até 5. Se for pego no blefe, perde tudo para quem duvidou.'+nb}
+  else if(b==='extorquir'){d='Toma '+N(2)+_L(' de alguém. ')+C+_L(' ou ')+Z+_L(' bloqueiam.');v='+2'}
+  else if(b==='assassinar'){d='Alguém perde uma carta. '+Q+_L(' bloqueia.');v='−3'}
+  else if(b==='trocar'){
+    if(D.role==='embaixador')d='Compra 2 cartas do baralho, fica com as que quiser e devolve 2.'+nb;
+    if(D.role==='inquisidor')d='Compra 1 carta do baralho e devolve 1.'+nb;
+    if(D.role==='benfeitor')d='Tira até '+N(3)+' de quem tem mais e dá a quem tem menos.'+nb;
+    if(D.role==='bufao')d='Pega 1 carta do baralho e 1 de alguém, fica com as que quiser e devolve o resto. Só outro '+Z+_L(' bloqueia.');
+    if(D.role==='socialista')d='Pega 1 carta de cada um, fica com as que quiser e devolve 1 para cada.'+nb}
+  else if(b==='examinar')d='Olha uma carta de alguém e pode mandar trocar.'+nb;
+  else if(b==='marchar'){d='Anda 2 passos.'+nb;v='−2'}
+  else if(b==='perseguir')d='Alguém recua 2 passos.'+nb;
+  else if(b==='golpe'){d='Alguém perde uma carta.'+(q==='reis'?' Você fica com a coroa.':q==='exodo'?' Fica 1 mais barata a cada praga, até 4.':'')+nb+(q==='atos'?'':' Com '+N(10)+_L(' é obrigatório.'));v='−7'}
+  return '<div class="rgl"><span class="rgi"><img src="img/ui/ac-'+ACI[b]+'.png" alt=""></span><span class="cft"><b>'+esc(Engine.actName(M,k))+'</b>'+(D.role?'<small class="rgq">Dizendo ser '+esc(R[D.role])+'</small>':'')+'<small>'+esc(d)+'</small></span>'+(v?'<span class="avl">'+v+ic('coin')+'</span>':'')+'</div>';
+}
+function eraHelp(q){
+  const pan=(tit,body)=>'<div class="cfb rgp"><p class="trt">'+tit+'</p>'+body+'</div>',M=eraMock(q);
+  return pan('Como vence','<p class="rgt rgw">'+ERA_WIN[q]+'</p>')+
+    (ERA_LAW[q]?pan('O que muda nesta era',ERA_LAW[q].map(l=>'<div class="rgl"><span class="rgi"><img src="img/ui/ic-'+l[0]+'.png" alt=""></span><span class="cft"><b>'+l[1]+'</b><small>'+l[2]+'</small></span></div>').join('')):'')+
+    pan('O que faz cada botão',Engine.actsOf(M).map(k=>eraBtn(q,k)).join(''));
+}
 function doAct(k){
   const turnId=S.players[S.turn].id;
   if(Engine.A(S,k).role==='benfeitor'){   // no empate, escolhe de quem tira e para quem dá
@@ -2293,7 +2335,7 @@ function renderPriv(){
 }
 
 /* ---------- versão nova no ar: encerra a partida e recarrega todo mundo, para ninguém ficar preso entre duas versões ---------- */
-const BUILD='20261231-1450-fa7916';let updating=false;
+const BUILD='20261231-1456-06b87b';let updating=false;
 function checkUpdate(){
   if(updating||typeof fetch!=='function'||!/^https?:$/.test(location.protocol))return;
   fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2359,7 +2401,8 @@ document.addEventListener('click',e=>{
   if(d.slot||d.theme)setTimeout(()=>{const q=d.slot?'#popin [data-role="'+d.role+'"]':'#popin [data-theme="'+d.theme+'"]',el=document.querySelector(q);if(el){el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),400)}},0);
   if(d.sw){const o=d.sw==='vfx'?Snd:Mus;o.vol=o.vol>0?0:.8;if(d.sw==='vfx')Snd.play('coin');return render()}
   if(d.tab||d.editname)popKind='';
-  if(d.rg){Snd.play('tap');rgTab=d.rg;return render()}
+  if(d.rg){Snd.play('tap');rgTab=d.rg;rgEra=d.rg==='eras'&&S&&S.phase==='play'?curTheme():'';return render()}
+  if(d.rgera||d.ajudaera){Snd.play('tap');rgTab='eras';rgEra=d.ajudaera?curTheme():d.rgera==='lista'?'':d.rgera;if(d.ajudaera)tab='regras';render();{const mn=document.querySelector('main');if(mn)mn.scrollTop=0}return}
   if(d.vitclose){Snd.play('tap');$('vit').hidden=true;return}
   if(d.pop){Snd.play('tap');popKind=d.pop;return render()}
   if(d.popclose){Snd.play('tap');popKind='';return render()}
