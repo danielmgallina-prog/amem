@@ -746,6 +746,18 @@ img.cv,.erab img{object-fit:contain!important;background:none!important;border-r
 .rdl .avl{display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 10px;border-radius:15px;background:var(--sf);color:var(--ac);font-size:16px}
 .psa{display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 0 2px}.psa .av{width:76px;height:76px;font-size:34px;border:5px solid var(--ac)}.psa h1{margin:0;font-size:26px;text-align:center}
 #game #stage:has(>.tvz:only-child){min-height:0;padding:12px 18px;align-self:center;border-radius:22px}#game #stage:has(>.tvz:only-child) .tvz{margin:0;font-size:17px}.rdb img,.rdc img{width:56%;height:56%}
+/* ---- abertura: embaralhar sorteado e nomes que voam para o placar ---- */
+#intro.fd{animation:introFd .3s ease both}@keyframes introFd{to{opacity:0}}
+.ifl{position:fixed;inset:0;pointer-events:none;z-index:2}
+.ifc{position:absolute;left:0;top:0;display:flex;align-items:center;gap:10px;transform-origin:0 0;white-space:nowrap;will-change:transform,opacity;opacity:0}
+.ifc .av{width:var(--a,36px);height:var(--a,36px);flex:none}.ifc b{font-size:17px;font-weight:700;color:#fff}
+#intro .shf .sc{animation:shin .3s cubic-bezier(.2,.9,.3,1.2) both,shf .74s calc(.3s + var(--k)*18ms) cubic-bezier(.5,0,.3,1) both,shend .2s 1.1s ease-in forwards}
+#intro .shf.v1 .sc{transform-origin:50% 130%;animation:shin .3s cubic-bezier(.2,.9,.3,1.2) both,shq .76s .3s cubic-bezier(.4,0,.2,1) both,shend .2s 1.1s ease-in forwards}
+#intro .shf.v2 .sc{animation:shin .3s cubic-bezier(.2,.9,.3,1.2) both,shc .76s .3s cubic-bezier(.4,0,.2,1) both,shend .2s 1.1s ease-in forwards}
+#intro .shf.v3 .sc{animation:shin .3s cubic-bezier(.2,.9,.3,1.2) both,shv .7s calc(.3s + var(--i)*14ms) cubic-bezier(.4,0,.2,1) both,shend .2s 1.1s ease-in forwards}
+@keyframes shq{0%,100%{transform:translateY(calc(var(--i)*-1.6px))}35%,60%{transform:translateY(-10px) rotate(calc((var(--i) - 5.5)*11deg))}}
+@keyframes shc{0%,100%{transform:translateY(calc(var(--i)*-1.6px))}28%{transform:translate(calc(var(--g)*96px),calc(var(--i)*-1.6px))}50%{transform:translate(calc(var(--g)*96px),calc(var(--i)*-1.6px - 14px))}76%{transform:translate(calc(var(--g)*-96px),calc(var(--i)*-1.6px))}}
+@keyframes shv{0%,100%{transform:translateY(calc(var(--i)*-1.6px))}50%{transform:rotate(calc(var(--i)*30deg)) translateY(-92px) rotate(calc(var(--i)*-30deg + 14deg))}}
 </style>
 
 <script id="engine">
@@ -1885,33 +1897,42 @@ function setState(N){
   else if(N&&(!old||old.gid!==N.gid)){prevCoins={};if(N.v===1)intro(N)}
 }
 let introT=0;
+function introClean(){for(const e of document.querySelectorAll('#intro .ifl'))e.remove()}
 function intro(N){
-  const o=$('intro'),th=TH[N.theme]||TH.classico,n=N.players.length,base=.85,gid=N.gid;
-  o.classList.remove('out');
-  /* 1º ato: o baralho inteiro gira em espiral, abre em leque e fecha. 2º ato: nomes e cartas distribuídas. */
-  /* embaralhar simples: o monte se divide em dois, as metades se encaixam carta a carta, duas vezes, e o monte assenta */
-  const DK=2650,NC=12;
-  $('introin').innerHTML='<div class="shf">'+Array.from({length:NC},(_,i)=>'<b class="sc" style="--i:'+i+';--s:'+(i%2?1:-1)+';--k:'+(i>>1)+'"></b>').join('')+'</div><div class="ed dkl">Embaralhando</div>';
-  o.hidden=false;Snd.play('swish');
+  const o=$('intro'),gid=N.gid;
+  o.classList.remove('out','fd');introClean();
+  /* 1º ato: embaralhar, de um jeito sorteado a cada partida. 2º ato: cada nome entra grande e voa para o seu lugar no placar. */
+  const DK=1300,NC=12,v=Math.floor(Math.random()*4);
+  $('introin').innerHTML='<div class="shf v'+v+'">'+Array.from({length:NC},(_,i)=>'<b class="sc" style="--i:'+i+';--s:'+(i%2?1:-1)+';--k:'+(i>>1)+';--g:'+(Math.floor(i/4)-1)+'"></b>').join('')+'</div><div class="ed dkl">Embaralhando</div>';
+  o.hidden=false;Snd.play('swish');{const mn=document.querySelector('main');if(mn)mn.scrollTop=0}
   const live=()=>!o.hidden&&!o.classList.contains('out')&&$('introin').querySelector('.shf');
-  for(const d of [400,1250])setTimeout(()=>{if(live())Snd.play('shuffle')},d);
-  setTimeout(()=>{if(live())Snd.play('block')},DK-400);
+  setTimeout(()=>{if(live())Snd.play('shuffle')},300);
+  setTimeout(()=>{if(live())Snd.play('block')},DK-250);
   clearTimeout(introT);introT=setTimeout(()=>intro2(N),DK);
 }
 function intro2(N){
-  const o=$('intro'),th=TH[N.theme]||TH.classico,n=N.players.length,base=.85,gid=N.gid;
+  const o=$('intro'),n=N.players.length,gid=N.gid;
   if(o.hidden||o.classList.contains('out'))return;
-  $('introin').innerHTML='<div class="ulg lgin">'+[...th.title].map((c,i)=>'<span style="--n:'+i+'">'+esc(c)+'</span>').join('')+'</div><div class="ed">Edição '+th.ed+'</div><div class="ipl">'+
-    N.players.map((p,i)=>'<div class="ip" style="--d:'+(base+i*.16).toFixed(2)+'s"><span class="av" style="background:'+HUES[i%6]+'">'+esc(p.name[0].toUpperCase())+'</span><span class="nm">'+esc(p.name)+'</span><span class="slot"></span><span class="slot"></span></div>').join('')+
-    '</div><div class="ifirst" style="--d:'+(base+n*.16+.5).toFixed(2)+'s">'+esc(N.players[N.turn].name)+' começa!</div>';
-  o.hidden=false;Snd.play('swish');
-  N.players.forEach((p,i)=>setTimeout(()=>{if(!o.hidden&&!o.classList.contains('out')&&S&&S.gid===gid)Snd.play('card')},(base+i*.16+.25)*1000));
-  clearTimeout(introT);introT=setTimeout(endIntro,(base+n*.16+1.9)*1000);
+  $('introin').innerHTML='';introClean();
+  const rows=[...document.querySelectorAll('#players .pl')],fly=document.createElement('div');fly.className='ifl';o.appendChild(fly);
+  const cx=innerWidth/2,cy=innerHeight*.42,step=Math.min(300,1500/n),FLY=520;
+  N.players.forEach((p,i)=>{
+    const r=rows[i],ta=r&&r.querySelector('.av'),tn=r&&r.querySelector('.nm b'),A=ta&&ta.getBoundingClientRect(),B=tn&&tn.getBoundingClientRect(),ok=A&&A.width>0&&B;
+    const el=document.createElement('div');el.className='ifc';el.innerHTML=av(p.id)+'<b>'+esc(p.name)+'</b>';
+    if(ok){el.style.setProperty('--a',A.width+'px');el.style.gap=Math.max(4,B.left-A.right)+'px';el.querySelector('b').style.fontSize=getComputedStyle(tn).fontSize}
+    fly.appendChild(el);
+    const w=el.offsetWidth,h=el.offsetHeight,K=Math.min(2.6,(innerWidth-48)/w),bx=cx-w*K/2,by=cy-h*K/2,tx=ok?A.left:cx-w/2,ty=ok?A.top+(A.height-h)/2:cy+i*h*1.3;
+    const big='translate('+bx+'px,'+by+'px) scale('+K+')';
+    if(el.animate)el.animate([{transform:'translate('+bx+'px,'+(by+46)+'px) scale('+K*.55+')',opacity:0},{transform:big,opacity:1,offset:.2},{transform:big,opacity:1,offset:.5},{transform:'translate('+tx+'px,'+ty+'px) scale(1)',opacity:1}],{duration:step+FLY,delay:i*step,easing:'cubic-bezier(.3,.9,.3,1)',fill:'both'});
+    else el.style.transform='translate('+tx+'px,'+ty+'px)';
+    setTimeout(()=>{if(!o.hidden&&!o.classList.contains('out')&&S&&S.gid===gid)Snd.play('card')},i*step+60);
+  });
+  clearTimeout(introT);introT=setTimeout(()=>endIntro(true),(n-1)*step+step+FLY+90);
 }
-function endIntro(){
-  const o=$('intro');if(o.hidden||o.classList.contains('out'))return;
+function endIntro(fade){
+  const o=$('intro');if(o.hidden||o.classList.contains('out')||o.classList.contains('fd'))return;
   clearTimeout(introT);
-  o.classList.add('out');Snd.play('turn');introT=setTimeout(()=>{o.hidden=true;o.classList.remove('out')},430);
+  const f=fade===true;o.classList.add(f?'fd':'out');Snd.play('turn');introT=setTimeout(()=>{o.hidden=true;o.classList.remove('out','fd');introClean()},f?300:430);
 }
 $('intro').addEventListener('click',endIntro);
 function moment(e){
