@@ -1,5 +1,7 @@
 # (chave em português, inglês, espanhol, francês). Chave terminada em ~ casa pelo começo do texto.
 ROWS = [
+('Procurando a mesa…', 'Looking for the table…', 'Buscando la mesa…', 'Recherche de la table…'),
+('Essa mesa não existe. Confira o código.', 'That table does not exist. Check the code.', 'Esa mesa no existe. Revisa el código.', "Cette table n'existe pas. Vérifie le code."),
 ('Jogadores', 'Players', 'Jugadores', 'Joueurs'),
 ('Colocar nomes', 'Add names', 'Poner nombres', 'Ajouter les noms'),
 (' de 6', ' of 6', ' de 6', ' sur 6'),

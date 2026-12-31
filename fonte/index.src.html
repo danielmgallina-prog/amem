@@ -1317,6 +1317,7 @@ function paint(enter){
   else{$('priv').hidden=true;
     if(!ls.get('amem.g.name')){show('home');renderHome()}
     else if(mode===null){show('home');renderHome()}
+    else if(mode==='online'&&room&&room.pend){show('home');renderHome()}
     else if(mode==='online'){show('lobby');renderLobby()}
     else if(mode==='treino'){show('treino');renderTreino()}
     else{show('setup');renderSetup()}}
@@ -1495,8 +1496,17 @@ function eyeBeat(){
 }
 setInterval(eyeBeat,5000);
 addEventListener('pagehide',()=>{try{if(db&&uid&&eyeSent)db.doc('golpe-olho/'+uid).delete().catch(()=>{})}catch(e){}});
+function codeFail(c,msg){
+  leaveRoom();mode=null;joinMode=false;ls.set('amem.modo','');note('');render();
+  openJogar('code');const el=$('code');if(el){el.value=c;codeBoxes()}const cn=$('codenote');if(cn)cn.textContent=msg;const jb=$('joinroom');if(jb){jb.disabled=false;jb.textContent='Entrar na mesa'}
+}
 function p2pState(st){
   if(!room)return;
+  if(room.pend){ /* entrou por código: só mostra a sala depois de achar quem criou a mesa */
+    if(st==='ok'){delete room.pend;saveRoom();ls.set('amem.modo','online');closeJogar()}
+    else if(st==='opening')return;
+    else{room.miss=(room.miss||0)+1;if(st!=='seeking'||room.miss>=2)return codeFail(room.code,st==='error'?'Problema na conexão. Confira a internet.':'Essa mesa não existe. Confira o código.');return}
+  }
   if(st==='ok'){room.tries=0;if(netNote||/^(A conexão|Conect|Ainda|Problema|Reabrindo)/.test($('lobbynote').textContent))note('');netNote=false;return render()}
   if(st==='lost'){netNote=true;return note('A conexão com a mesa caiu. Tentando de novo…')}
   if(st==='seeking'){netNote=true;return note('Procurando a mesa… Quem criou precisa estar com o jogo aberto na tela.')}
@@ -1995,8 +2005,9 @@ document.addEventListener('click',e=>{
   if(b.id==='joinroom'){
     const c=String($('code').value||'').toUpperCase().replace(/[^A-Z]/g,'');
     if(c.length!==4){const cn=$('codenote');if(cn)cn.textContent='O código tem 4 letras.';note('O código tem 4 letras.');return}
-    closeJogar();mode='online';ls.set('amem.modo','online');joinMode=true;S=null;
-    room={code:c,host:false};saveRoom();note('');connect();return render();
+    mode='online';joinMode=true;S=null;room={code:c,host:false,pend:true};note('');
+    {const cn=$('codenote');if(cn)cn.textContent='';b.disabled=true;b.textContent='Procurando a mesa…'}
+    connect();return render();
   }
   if(b.id==='leaveroom'){leaveRoom();note('');return render()}
   if(b.id==='invite'&&room){
