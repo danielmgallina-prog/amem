@@ -783,6 +783,10 @@ img.cv,.erab img{object-fit:contain!important;background:none!important;border-r
 #erab{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:10px 16px;border-radius:20px;background:#4a1cc2;color:#fff;font-size:15px;font-weight:600}#erab[hidden]{display:none}
 #erab img{width:24px;height:24px;object-fit:contain;flex:none}#erab b{font-weight:700;font-size:16px}#erab span{margin-left:auto;color:#d9ccff;font-weight:700}
 .em .eri{width:64px;height:64px;object-fit:contain;filter:brightness(0)}.rgp .rgt{margin:10px 2px 0;font-size:14px}
+#salacap{display:none}.sala>#gcfg2{border-radius:24px;box-shadow:0 6px 0 #00000038;padding:6px 14px;margin:0 0 12px}
+.sala #gcfg2 .cfr{display:flex;align-items:center;gap:12px;width:100%;min-height:0;margin:0;padding:10px 0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;text-align:left;opacity:1}.sala #gcfg2 .cfr+.cfr{border-top:2px solid var(--sf2)}
+.sala #gcfg2 .cv,.sala #gcfg2 .sct{width:44px;height:44px;flex:none}.sct{border-radius:12px;overflow:hidden;display:block}.sct img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}.sala #gcfg2 .cft b{font-size:18px}
+.sala #lobbynote:empty{display:none}
 .lgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lgs button{padding:12px 6px;font-size:15px}.lgs button.on{background:var(--ac);color:#111}
 </style>
 
@@ -1465,6 +1469,12 @@ function gameCfgHTML(){
     '<div class="cfp" style="--n:'+Math.max(3,Math.min(prev.length,5))+'">'+prev.slice(0,5).map(r=>pt(r,theme)).join('')+'</div>'+
     '<p class="cfc">'+G.roles.length+_L(' personagens, 3 cartas de cada.</p></div>');
 }
+/* sala de espera: era e cartas em duas linhas; quem criou a mesa toca para mudar, os outros só acompanham */
+function salaCfgHTML(){
+  const lock=cfgLock(),G=Engine.setOf({set:gset}),pk=PRESETS.find(p=>sameSet(G.ds,p[2])&&sameSet(G.es,p[3])),fx=!!ERA_SET[theme],dk=lock||fx;
+  return '<button class="cfr" data-pop="era"'+(lock?' disabled':'')+'><img class="cv" src="'+COVER(theme)+'" alt=""><span class="cft"><small>Era</small><b>'+esc(TH[theme].ed)+'</b></span>'+(lock?'':CHEV)+'</button>'+
+    '<button class="cfr" data-pop="deck"'+(dk?' disabled':'')+'><span class="sct">'+pt(G.ds[0],theme)+_L('</span><span class="cft"><small>Cartas da mesa</small><b>')+(fx?'Cartas desta era':pk?pk[1]:_L('Personalizado'))+'</b></span>'+(dk?'':CHEV)+'</button>';
+}
 let jgState='menu';
 function jogarHTML(){
   const head=t=>'<div class="jgh"><h1>'+t+'</h1><button class="jgx" data-jgclose="1" aria-label="Fechar">'+XSVG+'</button></div>';
@@ -1575,7 +1585,7 @@ const Mus=(()=>{
 })();
 
 /* ---------- telas ---------- */
-function show(id){for(const s of ['home','lobby','setup','treino','game'])$(s).hidden=s!==id;const g=gameCfgHTML();if(id==='setup')setHTML($('gcfg1'),g);if(id==='lobby')setHTML($('gcfg2'),g);if(id==='treino')setHTML($('gcfg3'),g);{const n=!!ls.get('amem.g.name');$('entrar').hidden=n;$('homep').hidden=!n;$('hnav').hidden=!n;$('home').querySelector('.splash').hidden=n;$('home').classList.toggle('hm',n)}$('setup').classList.add('cm');$('treino').classList.add('cm');for(const e of document.querySelectorAll('[data-seg]'))setHTML(e,segHTML(e.dataset.seg));if(popKind&&!/^(fim|sair|opt|lang|passa)$/.test(popKind)&&(cfgLock()||(popKind==='deck'&&ERA_SET[theme])))popKind='';$('popov').hidden=!popKind;if(popKind)setHTML($('popin'),popHTML());if(id!=='game')$('spec').hidden=true}
+function show(id){for(const s of ['home','lobby','setup','treino','game'])$(s).hidden=s!==id;const g=gameCfgHTML();if(id==='setup')setHTML($('gcfg1'),g);if(id==='lobby')setHTML($('gcfg2'),room?salaCfgHTML():g);if(id==='treino')setHTML($('gcfg3'),g);{const n=!!ls.get('amem.g.name');$('entrar').hidden=n;$('homep').hidden=!n;$('hnav').hidden=!n;$('home').querySelector('.splash').hidden=n;$('home').classList.toggle('hm',n)}$('setup').classList.add('cm');$('treino').classList.add('cm');for(const e of document.querySelectorAll('[data-seg]'))setHTML(e,segHTML(e.dataset.seg));if(popKind&&!/^(fim|sair|opt|lang|passa)$/.test(popKind)&&(cfgLock()||(popKind==='deck'&&ERA_SET[theme])))popKind='';$('popov').hidden=!popKind;if(popKind)setHTML($('popin'),popHTML());if(id!=='game')$('spec').hidden=true}
 const ORDER={nome:0,home:0,criar:1,setup:1,online:1,local:1,treino:1,game:2};
 let lastScreen='';
 function render(){
@@ -1880,7 +1890,7 @@ function renderLobby(){
     const msg=$('lobbynote').textContent;joinMode=false;mode=null;ls.set('amem.modo','');note('');
     if(msg)setTimeout(()=>{openJogar('code');const cn=$('codenote');if(cn)cn.textContent=msg},50);
     return render()}
-  $('namerow').parentNode.hidden=joined||(!!room&&autoJ===room.code&&!lobby.length);const pre=p2p&&!room;$('lobbybody').hidden=pre;$('lobbyh').textContent=pre?(joinMode?_L('Entrar com código'):_L('Criar mesa')):_L('Sala de espera');$('lobby').querySelector('[data-seg]').hidden=!pre||joinMode;$('gcfg2').hidden=!pre||joinMode;$('lobby').classList.add('cm');$('lobby').classList.toggle('sala',!pre);$('mkroom').hidden=!pre||joinMode;$('share').hidden=pre&&!joinMode;
+  $('namerow').parentNode.hidden=joined||(!!room&&autoJ===room.code&&!lobby.length);const pre=p2p&&!room;$('lobbybody').hidden=pre;$('lobbyh').textContent=pre?(joinMode?_L('Entrar com código'):_L('Criar mesa')):_L('Sala de espera');$('lobby').querySelector('[data-seg]').hidden=!pre||joinMode;$('gcfg2').hidden=pre&&joinMode;$('lobby').classList.add('cm');$('lobby').classList.toggle('sala',!pre);$('mkroom').hidden=!pre||joinMode;$('share').hidden=pre&&!joinMode;
   setHTML($('share'),p2p?(room
       ?_L('<p class="slk">Código da mesa</p><p class="addr code">')+esc(room.code)+_L('</p><button class="wide slinv" id="invite">Convidar</button>')
       :_L('<div class="row"><input id="code" maxlength="4" placeholder="Código" autocapitalize="characters" autocomplete="off"><button class="pri" id="joinroom">Entrar</button></div>'))
@@ -2283,7 +2293,7 @@ function renderPriv(){
 }
 
 /* ---------- versão nova no ar: encerra a partida e recarrega todo mundo, para ninguém ficar preso entre duas versões ---------- */
-const BUILD='20261231-1441-377b53';let updating=false;
+const BUILD='20261231-1450-fa7916';let updating=false;
 function checkUpdate(){
   if(updating||typeof fetch!=='function'||!/^https?:$/.test(location.protocol))return;
   fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
