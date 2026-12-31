@@ -656,6 +656,20 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;pointer
 .gfim{display:flex;justify-content:center;gap:10px;margin:22px 0 8px}.gfim button{min-height:44px;padding:0 18px;border-radius:16px;border:0;background:#4a1cc2;color:#fff;font-size:15px;font-weight:700;box-shadow:none}
 .jb.fim{background:#ff5a6e;color:#fff;box-shadow:0 6px 0 #a3243a}
 #brand.lg2{flex:none}
+/* ---- ajuda e opções ---- */
+.rgo{margin:0 2px 12px;clear:both;font-size:17px;font-weight:600;line-height:1.3;color:#fff}
+.rgp{display:grid;gap:12px;padding:14px 16px}.rgp .trt{margin:0}
+.rgl{display:flex;align-items:center;gap:12px}.rgl .cft b{font-size:17px}.rgl .cft small{font-size:13.5px;line-height:1.2}
+.rgi{width:40px;height:40px;border-radius:12px;background:var(--sf2);display:flex;align-items:center;justify-content:center;flex:none}.rgi img{width:22px;height:22px}
+.rgl .pt{width:40px;height:48px;border-radius:10px;border:2px solid #fff;overflow:hidden;flex:none;display:block}.rgl .pt img{width:100%;height:100%;object-fit:cover;display:block}
+.rgt{margin:0;font-size:15px;font-weight:600;line-height:1.3;color:#d6d0e4}#regras.cm{padding-bottom:30px}
+.opp{background:var(--sf2);border-radius:22px;padding:4px 14px;display:grid}
+.opr{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:0 2px;border:0;background:none;color:#fff;font-size:18px;font-weight:700;text-align:left;box-shadow:none;border-radius:0}
+.opr span:first-child{flex:1}.opr small{font-size:16px;font-weight:600;color:var(--mu)}.ops{height:2px;background:#3a3546}
+.sw{width:54px;height:32px;border-radius:16px;background:#3a3546;display:flex;align-items:center;padding:0 4px;box-sizing:border-box;flex:none;transition:background-color .18s}.sw i{width:24px;height:24px;border-radius:12px;background:#8a84a0;transition:transform .2s cubic-bezier(.3,1.5,.5,1),background-color .18s}
+.sw.on{background:var(--ac)}.sw.on i{background:#121212;transform:translateX(22px)}
+#popin .lgs{display:grid;grid-template-columns:1fr 1fr;gap:10px}#popin .lgs button{min-height:58px;border-radius:18px;border:0;background:var(--sf2);color:#fff;font-size:17px;font-weight:700;box-shadow:none}#popin .lgs button.on{background:var(--ac);color:#121212}
+#popin .inst{margin:0;color:var(--mu);font-size:14px}
 </style>
 
 <script id="engine">
@@ -1284,6 +1298,7 @@ function popHTML(){
   const G=Engine.setOf({set:gset});
   const chip=(slot,r)=>'<button class="chip'+(G.roles.includes(r)?' on':'')+'" data-slot="'+slot+'" data-role="'+r+'">'+pt(r,theme)+'<span>'+esc(TH[theme].roles[r])+'</span></button>';
   const head=(t,extra)=>'<div class="jgh"><h1>'+t+'</h1><span class="row">'+(extra||'')+'<button class="jgx" data-popclose="1" aria-label="Fechar">'+XSVG+'</button></span></div>';
+  if(popKind==='opt'||popKind==='lang')return optHTML(head);
   if(popKind==='fim')return head('Encerrar a partida?')+'<button class="jb fim" data-fimok="fim">Encerrar para todos</button><button class="jb" data-popclose="1">Continuar jogando</button>';
   if(popKind==='sair')return head('Sair da partida?')+'<button class="jb fim" data-fimok="sair">Sair</button><button class="jb" data-popclose="1">Continuar jogando</button>';
   if(popKind==='nomes')return head('Quem joga?')+'<div class="nmg">'+[0,1,2,3,4,5].map(i=>'<input id="n'+i+'" maxlength="14" autocomplete="off" placeholder="Jogador '+(i+1)+'" value="'+esc(localNames[i]||'')+'">').join('')+'</div><button class="pri wide" data-popclose="1">Pronto</button>';
@@ -1365,7 +1380,7 @@ const Mus=(()=>{
 })();
 
 /* ---------- telas ---------- */
-function show(id){for(const s of ['home','lobby','setup','treino','game'])$(s).hidden=s!==id;const g=gameCfgHTML();if(id==='setup')setHTML($('gcfg1'),g);if(id==='lobby')setHTML($('gcfg2'),g);if(id==='treino')setHTML($('gcfg3'),g);{const n=!!ls.get('amem.g.name');$('entrar').hidden=n;$('homep').hidden=!n;$('hnav').hidden=!n;$('home').querySelector('.splash').hidden=n;$('home').classList.toggle('hm',n)}$('setup').classList.add('cm');$('treino').classList.add('cm');for(const e of document.querySelectorAll('[data-seg]'))setHTML(e,segHTML(e.dataset.seg));if(popKind&&popKind!=='fim'&&popKind!=='sair'&&(cfgLock()||(popKind==='deck'&&ERA_SET[theme])))popKind='';$('popov').hidden=!popKind;if(popKind)setHTML($('popin'),popHTML());if(id!=='game')$('spec').hidden=true}
+function show(id){for(const s of ['home','lobby','setup','treino','game'])$(s).hidden=s!==id;const g=gameCfgHTML();if(id==='setup')setHTML($('gcfg1'),g);if(id==='lobby')setHTML($('gcfg2'),g);if(id==='treino')setHTML($('gcfg3'),g);{const n=!!ls.get('amem.g.name');$('entrar').hidden=n;$('homep').hidden=!n;$('hnav').hidden=!n;$('home').querySelector('.splash').hidden=n;$('home').classList.toggle('hm',n)}$('setup').classList.add('cm');$('treino').classList.add('cm');for(const e of document.querySelectorAll('[data-seg]'))setHTML(e,segHTML(e.dataset.seg));if(popKind&&!/^(fim|sair|opt|lang)$/.test(popKind)&&(cfgLock()||(popKind==='deck'&&ERA_SET[theme])))popKind='';$('popov').hidden=!popKind;if(popKind)setHTML($('popin'),popHTML());if(id!=='game')$('spec').hidden=true}
 const ORDER={nome:0,home:0,criar:1,setup:1,online:1,local:1,treino:1,game:2};
 let lastScreen='';
 function render(){
@@ -1406,34 +1421,16 @@ function renderHome(){
 }
 
 function renderRules(){
-  const th=curTheme(),x=X(),t=T(),c=t.coin;
-  if($('regras').dataset.k===th)return;$('regras').dataset.k=th;
-  $('regras').innerHTML='<h1>Regras</h1><p class="mu">'+esc(x.sub)+'</p>'+
-   '<div class="box"><b class="disp">Como funciona</b><ul>'+
-   '<li>Cada um começa com 2 cartas fechadas e 2 '+c[1]+'. O baralho tem 3 cartas de cada personagem.</li>'+
-   '<li>Na sua vez você faz uma ação. Você pode dizer que é qualquer personagem, tendo ou não a carta.</li>'+
-   '<li><b>Amém?</b> é o botão de duvidar: aqui, “Amém?” quer dizer “duvido”. Qualquer um pode tocar. Se a pessoa não tiver a carta, ela perde uma. Se tiver, quem duvidou perde uma, e a carta mostrada volta ao baralho e é trocada.</li>'+
-   '<li><b>Bloquear:</b> alguns personagens barram ações. Bloqueio também pode ser blefe, e também pode ser contestado.</li>'+
-   '<li>Carta perdida fica aberta na mesa. Quem perde as duas sai. O último na mesa vence.</li>'+
-   '<li>Com 2 jogadores, quem começa tem 1 '+c[0]+' em vez de 2.</li></ul></div>'+
-   '<div class="box"><b class="disp">Ações</b><ul>'+
-   [['renda','+1 '+c[0]+'. Ninguém impede.'],
-    ['ajuda','+2 '+c[1]+'. '+RN('duque')+' bloqueia.'],
-    ['imposto','Só '+RN('duque')+': +3 '+c[1]+'.'],
-    ['extorquir','Só '+RN('capitao')+': pega 2 '+c[1]+' de alguém. '+RN('capitao')+' ou '+RN('embaixador')+' bloqueiam.'],
-    ['assassinar','Só '+RN('assassino')+': paga 3 e o alvo perde uma carta. '+RN('condessa')+' bloqueia, e aí o pagamento não volta. Se for contestado e era blefe, o pagamento volta.'],
-    ['trocar','Só '+RN('embaixador')+': compra 2 cartas do baralho, junta com as suas, fica com as que quiser (pode trocar as duas) e devolve 2.'],
-    ['golpe','Paga 7 e o alvo perde uma carta. Não dá para contestar nem bloquear. Com 10 '+c[1]+' ou mais, é obrigatório.']
-   ].map(a=>'<li>'+ic(x.act[a[0]][0])+' <b>'+t.acts[a[0]]+'</b>: '+a[1]+'</li>').join('')+'</ul></div>'+
-   '<div class="box"><b class="disp">Personagens</b><p class="mu">Três cartas estão em toda mesa. Quem cria a mesa escolhe as outras duas: uma para cobrar e uma para trocar.</p>'+[...Engine.SLOT_D,'assassino','capitao',...Engine.SLOT_E,'condessa'].map(r=>'<div class="ch">'+pt(r,th)+'<div><b>'+RN(r)+'</b><div class="mu">'+esc(x.info[r])+'</div></div></div>').join('')+'</div>'+
-   '<div class="box"><b class="disp">Jeitos de jogar</b><ul>'+
-   '<li><b>Treino:</b> você contra robôs, em três níveis. Eles só veem as próprias cartas, como qualquer jogador.</li>'+
-   '<li><b>Assistir:</b> quem abre o link com a partida em andamento acompanha a mesa sem ver as cartas de ninguém e pode pedir lugar na próxima.</li>'+
-   '<li><b>Um celular:</b> o aparelho passa de mão em mão. Para ver suas cartas, toque no '+ic('eye')+' ao lado do seu nome.</li>'+
-   '<li><b>Vários celulares, mesmo Wi‑Fi:</b> um computador roda o servidor do jogo e todos abrem o endereço que ele mostra. Não precisa de conta.</li>'+
-   '<li><b>Vários celulares, pelo site:</b> um cria a mesa e passa o código de 4 letras ou o link. Não precisa de conta nem do mesmo Wi‑Fi, mas o aparelho de quem criou tem que ficar com o jogo aberto.</li>'+
-   '<li><b>Vários celulares, pelo link do Claude:</b> cada pessoa precisa estar logada no Claude e ser convidada como Editor no botão de compartilhar.</li></ul></div>';
+  const th=curTheme(),x=X(),t=T(),G=Engine.setOf(S&&S.phase==='play'?S:{set:gset}),k=th+'|'+G.roles.join();
+  if($('regras').dataset.k===k)return;$('regras').dataset.k=k;$('regras').classList.add('cm');
+  const ac=(key,d,v)=>'<div class="rgl"><span class="rgi"><img src="img/ui/ac-'+ACI[key]+'.png" alt=""></span><span class="cft"><b>'+t.acts[key]+'</b><small>'+d+'</small></span><span class="avl">'+v+ic('coin')+'</span></div>';
+  $('regras').innerHTML='<button class="back" data-tab="jogo">‹ Voltar</button><h1>Como jogar</h1>'+
+   '<p class="rgo">Cada um começa com 2 cartas fechadas e 2 '+t.coin[1]+'. Ganha quem ficar por último com carta.</p>'+
+   '<div class="cfb rgp"><p class="trt">Qualquer um pode</p>'+ac('renda','Ninguém bloqueia','+1')+ac('ajuda',RN(G.ds[0])+' bloqueia','+2')+ac('golpe','Tira uma carta de alguém','−7')+'</div>'+
+   '<div class="cfb rgp"><p class="trt">Só com a carta (ou blefando)</p>'+[...G.ds,'assassino','capitao',...G.es,'condessa'].map(r=>'<div class="rgl">'+pt(r,th)+'<span class="cft"><b>'+RN(r)+'</b><small>'+esc(x.info[r])+'</small></span></div>').join('')+'</div>'+
+   '<div class="cfb rgp"><p class="trt">Amém?</p><p class="rgt">Aqui, “Amém?” quer dizer “duvido”. Se a pessoa blefou, ela perde uma carta. Se falou a verdade, quem perde é você.</p></div>';
 }
+
 
 /* ---------- um celular só ---------- */
 function renderSetup(){
@@ -2044,8 +2041,16 @@ if('serviceWorker' in navigator&&location.protocol==='https:')try{navigator.serv
 const installHTML=()=>standalone()?'':installEvt?'<button class="wide" data-install="1">'+ic('phone')+' '+'Instalar app'+'</button>':isIOS?'<p class="mu inst">Para instalar no iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>':'';
 /* ---------- ajustes ---------- */
 const cfgRow=(l,id,v,icn)=>'<label class="sl"><span>'+ic(icn)+' '+l+'<em id="'+id+'n">'+Math.round(v*100)+'</em></span><input type="range" id="'+id+'" min="0" max="100" step="5" value="'+Math.round(v*100)+'" aria-label="Volume: '+l+'"></label>';
-function renderCfg(){$('ajin').innerHTML='<h1>Ajustes</h1>'+cfgRow('Efeitos sonoros','vfx',Snd.vol,'sound')+(Mus.has?cfgRow('Música','vmus',Mus.vol,'note'):'')+(S&&S.phase==='play'?'':'<button class="wide" data-editname="1" style="margin-bottom:10px">Trocar nome</button>')+installHTML()+'<button class="wide pri" data-cfgclose="1">Pronto</button>'}
-function openCfg(){renderCfg();$('ajustes').hidden=false}
+const swHTML=on=>'<span class="sw'+(on?' on':'')+'"><i></i></span>';
+function optHTML(head){
+  const row=(t,v,attr)=>'<button class="opr" '+attr+'><span>'+t+'</span>'+(v?'<small>'+v+'</small>':'')+CHEV+'</button>',sep='<div class="ops"></div>';
+  if(popKind==='lang')return head('Idioma')+'<div class="lgs">'+LANGS.map(l=>'<button data-lang="'+l[0]+'"'+(l[0]===I18N.lang?' class="on"':'')+'>'+l[1]+'</button>').join('')+'</div>';
+  const inGame=!!(S&&S.phase==='play');
+  return head('Opções')+'<div class="opp"><button class="opr" data-sw="vfx"><span>Som</span>'+swHTML(Snd.vol>0)+'</button>'+(Mus.has?sep+'<button class="opr" data-sw="vmus"><span>Música</span>'+swHTML(Mus.vol>0)+'</button>':'')+'</div>'+
+    '<div class="opp">'+row('Idioma',(LANGS.find(l=>l[0]===I18N.lang)||LANGS[0])[1],'data-pop="lang"')+(inGame?'':sep+row('Nome',esc(ls.get('amem.g.name')||''),'data-editname="1"'))+sep+row('Como jogar','','data-tab="regras"')+'</div>'+installHTML();
+}
+function renderCfg(){}
+function openCfg(){popKind='opt';render()}
 document.addEventListener('input',e=>{const t=e.target;if(t.id!=='vfx'&&t.id!=='vmus')return;const v=t.value/100;$(t.id+'n').textContent=t.value;if(t.id==='vfx')Snd.vol=v;else Mus.vol=v});
 document.addEventListener('change',e=>{if(e.target.id==='vfx')Snd.play('coin')});
 document.addEventListener('click',e=>{if(e.target.id==='ajustes')$('ajustes').hidden=true});
@@ -2064,6 +2069,8 @@ document.addEventListener('click',e=>{
   if(d.cfgclose){Snd.play('tap');$('ajustes').hidden=true;return}
   if(d.tab){tab=d.tab==='regras'&&tab==='regras'?'jogo':d.tab;Snd.play('tap');return render()}
   if(d.slot||d.theme)setTimeout(()=>{const q=d.slot?'#popin [data-role="'+d.role+'"]':'#popin [data-theme="'+d.theme+'"]',el=document.querySelector(q);if(el){el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),400)}},0);
+  if(d.sw){const o=d.sw==='vfx'?Snd:Mus;o.vol=o.vol>0?0:.8;if(d.sw==='vfx')Snd.play('coin');return render()}
+  if(d.tab||d.editname)popKind='';
   if(d.vitclose){Snd.play('tap');$('vit').hidden=true;return}
   if(d.pop){Snd.play('tap');popKind=d.pop;return render()}
   if(d.popclose){Snd.play('tap');popKind='';return render()}
@@ -2114,7 +2121,7 @@ document.addEventListener('click',e=>{
   if(b.id==='nomeok'){const n=clean($('nomein').value);if(!n){$('nomenote').textContent='Escreva seu nome.';return}
     Snd.play('tap');$('nomenote').textContent='';ls.set('amem.g.name',n);$('myname').value=n;$('tname').value=n;editName=false;closeJogar();
     if(mode==='online'&&db&&room)join();return render()}
-  if(d.editname||b.id==='semconta'){Snd.play('tap');$('ajustes').hidden=true;openJogar('nome');return}
+  if(d.editname||b.id==='semconta'){Snd.play('tap');$('ajustes').hidden=true;$('popov').hidden=true;openJogar('nome');return}
   if(b.id==='start'){if(db&&isAdm()&&lobby.length>=2&&lobby.length<=6)save(Engine.create(lobby.map(p=>({id:p.id,name:p.name})),theme,Math.random,gset));return}
   if(b.id==='startlocal')return startLocal();
   if(b.id==='starttreino')return startTreino();

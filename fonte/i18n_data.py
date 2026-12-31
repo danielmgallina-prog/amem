@@ -1,5 +1,13 @@
 # (chave em português, inglês, espanhol, francês). Chave terminada em ~ casa pelo começo do texto.
 ROWS = [
+('Opções', 'Options', 'Opciones', 'Options'),
+('Som', 'Sound', 'Sonido', 'Son'),
+('Nome', 'Name', 'Nombre', 'Nom'),
+('Como jogar', 'How to play', 'Cómo jugar', 'Comment jouer'),
+('Qualquer um pode', 'Anyone can', 'Cualquiera puede', 'Tout le monde peut'),
+('Só com a carta (ou blefando)', 'Only with the card (or bluffing)', 'Solo con la carta (o faroleando)', 'Seulement avec la carte (ou en bluffant)'),
+('Ninguém bloqueia', 'Nobody blocks', 'Nadie bloquea', 'Personne ne bloque'),
+('Tira uma carta de alguém', 'Takes a card from someone', 'Quita una carta a alguien', 'Retire une carte à quelqu\'un'),
 ('Sair da partida', 'Leave match', 'Salir de la partida', 'Quitter la partie'),
 ('Encerrar a partida?', 'End the match?', '¿Terminar la partida?', 'Terminer la partie ?'),
 ('Sair da partida?', 'Leave the match?', '¿Salir de la partida?', 'Quitter la partie ?'),

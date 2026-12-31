@@ -27,7 +27,6 @@ const logText=e=>{if(typeof e==='string')return e;const th=TH[S&&S.theme]||TH.cl
   const o={n:e.n==null?G.nobody:e.n,m:e.m,r:e.r?th.roles[e.r]:'',c:e.c!=null?e.c+' '+th.coin[e.c===1?0:1]:'',a:e.a?Engine.actName(S||{},e.a):'',o:e.o};
   return e.k==='act'?f('act',o)+(e.m?f('on',o):'')+(e.r?f('claims',o):'')+'.':f(e.k,o)};
 const LANGS=[['pt','Português'],['en','English'],['es','Español'],['fr','Français']];""")
-rep("+(Mus.has?cfgRow('Música','vmus',Mus.vol,'note'):'')+","+(Mus.has?cfgRow('Música','vmus',Mus.vol,'note'):'')+'<div class=\"sl\"><span>'+ic('lang')+' '+'Idioma'+'</span><div class=\"lgs\">'+LANGS.map(l=>'<button data-lang=\"'+l[0]+'\"'+(l[0]===I18N.lang?' class=\"on\"':'')+'>'+l[1]+'</button>').join('')+'</div></div>'+")
 rep("  if(d.cfgclose){","  if(d.lang){if(d.lang!==I18N.lang){ls.set('amem.lang',d.lang);location.reload()}return}\n  if(d.cfgclose){")
 i=s.rindex("</style>")
 s=s[:i]+""".lgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lgs button{padding:12px 6px;font-size:15px}.lgs button.on{background:var(--ac);color:#111}
