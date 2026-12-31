@@ -1,5 +1,10 @@
 # (chave em português, inglês, espanhol, francês). Chave terminada em ~ casa pelo começo do texto.
 ROWS = [
+('Dificuldade dos robôs', 'Robot difficulty', 'Dificultad de los robots', 'Difficulté des robots'),
+('Robôs na mesa', 'Robots at the table', 'Robots en la mesa', 'Robots à la table'),
+('Fácil', 'Easy', 'Fácil', 'Facile'),
+('Médio', 'Medium', 'Medio', 'Moyen'),
+('Difícil', 'Hard', 'Difícil', 'Difficile'),
 ('Sair da mesa', 'Leave table', 'Salir de la mesa', 'Quitter la table'),
 ('Esperando mais gente', 'Waiting for more players', 'Esperando más gente', "En attente d'autres joueurs"),
 ('Esperando ', 'Waiting for ', 'Esperando a ', 'En attente de '),

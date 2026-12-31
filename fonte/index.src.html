@@ -155,11 +155,11 @@ input{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--l
   <button class="back" data-go="home">‹ Voltar</button>
   <h1>Criar mesa</h1>
   <div class="seg3" data-seg="treino"></div>
-  <div class="box gcfg" id="gcfg3"></div>
-  <div class="box">
+  <div class="box trp">
     <div class="row" hidden><input id="tname" maxlength="14" placeholder="Seu nome" autocomplete="off"></div>
     <div id="tbox"></div>
   </div>
+  <div class="box gcfg" id="gcfg3"></div>
   <button class="pri wide" id="starttreino">Começar treino</button>
   <p class="note" id="treinonote" role="status"></p>
 </section>
@@ -505,7 +505,7 @@ html,body{overscroll-behavior-y:none}
 .box.gcfg button.cfr{background:none;box-shadow:none;padding:0}
 .cfr{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:0;margin:0 0 12px;border:0;background:none;color:#fff;text-align:left;box-shadow:none}
 .cfr .cv{width:52px;height:52px;border-radius:14px;object-fit:cover;flex:none}.cft{flex:1;display:grid;min-width:0}.cft small{color:var(--mu);font-size:13px;font-weight:600}.cft b{font-size:20px;font-weight:700}
-.cfa{width:48px;height:48px;min-height:0;padding:0;border-radius:24px;border:0;background:var(--sf2);display:flex;align-items:center;justify-content:center;flex:none}.cfa img{width:22px;height:22px;display:block}
+.cfa{width:46px;height:46px;min-height:0;padding:0;border-radius:16px;box-shadow:none;border:0;background:var(--sf2);display:flex;align-items:center;justify-content:center;flex:none}.cfa img{width:22px;height:22px;display:block}
 .cfp{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,64px);gap:8px}.cfp .pt{aspect-ratio:6/7;border-radius:12px;overflow:hidden;display:block;border:2px solid #fff}.cfp .pt img{width:100%;height:100%;object-fit:cover;display:block}
 #popin{max-height:94vh;overflow:auto}
 .erag{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -599,6 +599,16 @@ button.pri:active:not(:disabled),.jb:active:not(:disabled),.jg:active:not(:disab
 .slb #start{min-height:66px;border-radius:24px;font-size:22px;box-shadow:0 7px 0 #121212}.slb #start:disabled{opacity:1;background:#4a1cc2;color:#fff;box-shadow:0 7px 0 #3f17a8}
 .slb #leaveroom{min-height:52px;border-radius:20px;border:0;background:#4a1cc2;color:#fff;font-size:16px;font-weight:700;box-shadow:none}
 .sala{padding-bottom:170px!important}.sala>.box:not(#share){background:var(--sf)}
+.cm>.box.trp{padding:16px 18px 16px;margin:0 0 12px;border-radius:26px}
+.trt{margin:0 0 10px;color:var(--mu);font-size:14px;font-weight:600}
+.trd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.trd button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0;padding:10px 4px 9px;border-radius:18px;border:4px solid var(--sf2);background:var(--sf2);color:#fff;font-size:16px;font-weight:700;line-height:1;box-shadow:none}
+.trd button[aria-pressed=true]{border-color:var(--ac);color:var(--ac)}
+.trb{display:flex;align-items:flex-end;gap:4px;height:26px}.trb i{width:9px;border-radius:3px;background:#4a4458}.trb i.f{background:#fff}.trd button[aria-pressed=true] .trb i.f{background:var(--ac)}
+.trs{height:2px;background:var(--sf2);margin:14px 0}
+.trr{display:flex;align-items:center;gap:12px}.trr span{flex:1;font-size:17px;font-weight:600}.trr b{width:26px;text-align:center;font-size:22px;font-weight:700}
+.trr button{width:44px;height:44px;min-height:0;padding:0;border-radius:14px;border:0;background:var(--sf2);color:#fff;font-size:26px;font-weight:700;line-height:1;box-shadow:none}
+#treino .cfc{display:none}.cfp .pt{aspect-ratio:auto;height:92px}.cfb .cfp{margin-top:12px}
 </style>
 
 <script id="engine">
@@ -1195,7 +1205,7 @@ function gameCfgHTML(){
   const lock=cfgLock(),dis=lock?' disabled':'',G=Engine.setOf({set:gset}),a=admName();
   const pk=PRESETS.find(p=>sameSet(G.ds,p[2])&&sameSet(G.es,p[3]));
   const nm=ERA_SET[theme]?'Cartas desta era':(pk?pk[1]:'Personalizado');
-  const prev=ERA_SET[theme]?G.roles:[...G.ds,...G.es];
+  const prev0=[...G.ds,...G.es],prev=prev0.length<=2?[G.ds[0],'capitao',G.es[0]]:prev0;
   return (lock?'<p class="mu" style="margin:0 0 10px">'+(a?'Só '+esc(a)+' pode mudar a mesa.':'Aguardando quem criou a mesa.')+'</p>':'')+
     '<div class="cfb"><button class="cfr" data-pop="era"'+dis+'><img class="cv" src="'+COVER(theme)+'" alt=""><span class="cft"><small>Era</small><b>'+esc(TH[theme].ed)+'</b></span>'+(lock?'':CHEV)+'</button></div>'+
     '<div class="cfb"><div class="cfr"><span class="cft"><small>Cartas da mesa</small><b>'+nm+'</b></span>'+(lock||ERA_SET[theme]?'':'<button class="cfa" data-pop="deck" aria-label="Personalizar cartas"><img src="img/ui/ajustes.png" alt=""></button>')+'</div>'+
@@ -1633,7 +1643,8 @@ const BOTN=['Bia','Léo','Nina','Tom','Zeca','Duda'];
 const needId=()=>{if(!uid)uid=String(myId()).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,80);return uid};
 function renderTreino(){
   const el=$('tname');if(!el.value&&document.activeElement!==el)el.value=ls.get('amem.g.name')||'';
-  setHTML($('tbox'),'<p class="mu">Quantos robôs</p><div class="chips">'+[1,2,3,4,5].map(n=>'<button data-nb="'+n+'"'+(tcfg.n===n?' class="on"':'')+'>'+n+'</button>').join('')+'</div><p class="mu" style="margin-top:14px">Nível dos robôs</p><div class="lvls">'+Bot.LEVELS.map(l=>'<button data-lv="'+l+'"'+(tcfg.lvl===l?' class="on"':'')+'><b>'+LVN[l][0]+'</b><small>'+LVN[l][1]+'</small></button>').join('')+'</div>');
+  const DN={facil:'Fácil',medio:'Médio',dificil:'Difícil'};
+  setHTML($('tbox'),'<p class="trt">Dificuldade dos robôs</p><div class="trd">'+Bot.LEVELS.map((l,i)=>'<button data-lv="'+l+'" aria-pressed="'+(tcfg.lvl===l)+'"><span class="trb">'+[0,1,2].map(k=>'<i'+(k<=i?' class="f"':'')+' style="height:'+(10+k*8)+'px"></i>').join('')+'</span><span>'+DN[l]+'</span></button>').join('')+'</div><div class="trs"></div><div class="trr"><span>Robôs na mesa</span><button data-nb="'+Math.max(1,tcfg.n-1)+'" aria-label="Menos um robô"'+(tcfg.n<=1?' disabled':'')+'>−</button><b>'+tcfg.n+'</b><button data-nb="'+Math.min(5,tcfg.n+1)+'" aria-label="Mais um robô"'+(tcfg.n>=5?' disabled':'')+'>+</button></div>');
 }
 function startTreino(){
   const name=clean($('tname').value);
