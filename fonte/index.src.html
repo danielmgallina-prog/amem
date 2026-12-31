@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Amém?</title>
 <meta name="claude:search" content="Versão de teste de um jogo de cartas de blefe para 2 a 6 pessoas com tema cristão, dividido em eras da Bíblia: Gênesis, Êxodo, Reis, Exílio, Atos e Hoje. Cada era tem cinco personagens e uma regra própria. Dá para jogar num celular só, passando de mão em mão, ou treinar contra robôs. Visual de party game roxo com cartas ilustradas.">
 <meta name="description" content="Jogo de cartas de blefe para 2 a 6 pessoas. Cada um no seu celular, sem conta e sem instalar nada.">
@@ -609,6 +609,14 @@ button.pri:active:not(:disabled),.jb:active:not(:disabled),.jg:active:not(:disab
 .trr{display:flex;align-items:center;gap:12px}.trr span{flex:1;font-size:17px;font-weight:600}.trr b{width:26px;text-align:center;font-size:22px;font-weight:700}
 .trr button{width:44px;height:44px;min-height:0;padding:0;border-radius:14px;border:0;background:var(--sf2);color:#fff;font-size:26px;font-weight:700;line-height:1;box-shadow:none}
 #treino .cfc{display:none}.cfp .pt{aspect-ratio:auto;height:92px}.cfb .cfp{margin-top:12px}
+/* ---- trava de página: nada de rolar a página, selecionar texto ou segurar imagem ---- */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;min-height:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#bar{flex:none;position:relative;width:100%}
+main{flex:1 1 auto;min-height:0;width:100%;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+main::-webkit-scrollbar{display:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;pointer-events:none}
 </style>
 
 <script id="engine">
@@ -1221,6 +1229,10 @@ function jogarHTML(){
 }
 function codeBoxes(){const el=$('code');if(!el)return;const v=el.value=el.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);[...el.parentNode.querySelectorAll('i')].forEach((b,i)=>{b.textContent=v[i]||'';b.className=v[i]?'f':i===v.length?'c':''})}
 document.addEventListener('touchstart',()=>{},{passive:true});
+/* sem menu de copiar, sem arrastar imagem, sem zoom de pinça */
+{const campo=e=>e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName);
+for(const ev of ['contextmenu','dragstart','selectstart','copy','cut'])document.addEventListener(ev,e=>{if(!campo(e))e.preventDefault()});
+for(const ev of ['gesturestart','gesturechange'])document.addEventListener(ev,e=>e.preventDefault());}
 document.addEventListener('pointerup',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;b.classList.remove('boing');void b.offsetWidth;b.classList.add('boing');setTimeout(()=>b.classList.remove('boing'),420)},{passive:true});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='code')codeBoxes();const m=e.target&&/^n([0-5])$/.exec(e.target.id||'');if(m){localNames[+m[1]]=e.target.value;ls.set('amem.g.names',JSON.stringify(localNames))}});
 /* teclado do celular: sobe a folha para ela ficar logo acima do teclado */
@@ -1311,14 +1323,14 @@ const Mus=(()=>{
 
 /* ---------- telas ---------- */
 function show(id){for(const s of ['home','lobby','setup','treino','game'])$(s).hidden=s!==id;const g=gameCfgHTML();if(id==='setup')setHTML($('gcfg1'),g);if(id==='lobby')setHTML($('gcfg2'),g);if(id==='treino')setHTML($('gcfg3'),g);{const n=!!ls.get('amem.g.name');$('entrar').hidden=n;$('homep').hidden=!n;$('hnav').hidden=!n;$('home').querySelector('.splash').hidden=n;$('home').classList.toggle('hm',n)}$('setup').classList.add('cm');$('treino').classList.add('cm');for(const e of document.querySelectorAll('[data-seg]'))setHTML(e,segHTML(e.dataset.seg));if(popKind&&(cfgLock()||(popKind==='deck'&&ERA_SET[theme])))popKind='';$('popov').hidden=!popKind;if(popKind)setHTML($('popin'),popHTML());if(id!=='game')$('spec').hidden=true}
-const ORDER={nome:0,home:0,setup:1,online:1,local:1,treino:1,game:2};
+const ORDER={nome:0,home:0,criar:1,setup:1,online:1,local:1,treino:1,game:2};
 let lastScreen='';
 function render(){
-  const playing=!!(S&&S.phase==='play'),scr=playing?'game':!ls.get('amem.g.name')?'home':mode||'home',key=tab+':'+scr;
+  const playing=!!(S&&S.phase==='play'),scr=playing?'game':!ls.get('amem.g.name')?'home':mode||'home',key=tab+':'+((scr==='local'||scr==='treino'||(scr==='online'&&!room))?'criar':scr);
   const moved=!!lastScreen&&key!==lastScreen,was=lastScreen.split(':');
   document.documentElement.dataset.dir=!moved?'':was[0]!==tab?'tab':(ORDER[scr]<ORDER[was[1]]?'back':'fwd');
   lastScreen=key;
-  if(moved)Snd.play('swish');
+  if(moved){Snd.play('swish');const mn=document.querySelector('main');if(mn)mn.scrollTop=0}
   if(moved&&document.startViewTransition&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){try{const vt=document.startViewTransition(()=>paint(false));for(const p of [vt.ready,vt.finished])if(p&&p.catch)p.catch(()=>{});if(vt.updateCallbackDone)vt.updateCallbackDone.catch(e=>{console.error(e)})}catch(e){paint(moved)}return}
   paint(moved);
 }
