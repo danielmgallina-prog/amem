@@ -93,7 +93,8 @@ input{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--l
     <div class="ed" id="edition"></div>
     <div class="fan" id="fan"></div>
   </div>
-  <button class="pri jg" id="jogar">Jogar</button>
+  <div id="homep"></div>
+  <nav id="hnav" aria-label="Áreas do app"><button class="hn on" aria-label="Jogar"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 40 40" fill="currentColor" style="transform: rotate(-3deg); overflow: visible"><path d="M11 8.200c0-3 3.300-4.800 5.900-3.200l16 10.300c2.400 1.500 2.400 5 0 6.500l-16 10.300c-2.600 1.600-5.900-.200-5.900-3.200z"/></svg><i></i></button></nav>
   <div id="entrar" hidden>
     <button class="pri jg" id="semconta">Jogar sem conta</button>
     <div class="ebr" aria-label="Entrar com conta: em breve"><span class="ebi"><img src="img/ui/google.png" alt="Google"></span><span class="ebi"><img src="img/ui/apple.png" alt="Apple"></span><span class="ebi"><img src="img/ui/discord.png" alt="Discord"></span></div>
@@ -545,6 +546,17 @@ main>div>section.cm:not(#game),main>section.cm{background:none;box-shadow:none;p
 .ebr{display:flex;flex-wrap:nowrap;gap:12px;margin-top:8px}#entrar{grid-template-columns:1fr}#entrar .jg{margin-top:26px}.ebi{flex:none;width:64px;height:56px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;opacity:.5}.ebi img{width:28px;height:28px;display:block}
 .ebt{margin:0;color:#fff;opacity:.8;font-size:14px;font-weight:600}
 .jgin input{min-height:58px;font-size:20px;border-radius:18px}
+main>div>section.hm:not(#game),main>section.hm{background:none;box-shadow:none;padding:0 2px 110px}
+.hp{display:grid;gap:14px;width:100%;background:var(--sf);border-radius:24px;padding:14px 16px 18px;box-shadow:0 6px 0 #3f17a8;margin:0 0 12px;border:0;color:#fff;text-align:left}
+.hpt{display:flex;justify-content:flex-end}.hpe{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 14px;border-radius:14px;border:0;background:var(--sf2);color:#fff;font-size:15px;font-weight:600;box-shadow:none}.hpe b{color:var(--ac)}
+.hpf{position:relative;height:150px}.hpf .pt{position:absolute;top:18px;width:93px;height:109px;border-radius:16px;border:4px solid #fff;overflow:hidden;box-sizing:border-box}.hpf .pt img{width:100%;height:100%;object-fit:cover;display:block}
+.hpf .pt:nth-child(1){left:calc(50% - 138px);rotate:-9deg}.hpf .pt:nth-child(3){left:calc(50% + 45px);rotate:9deg}.hpf .pt:nth-child(2){left:calc(50% - 52px);top:2px;width:105px;height:124px;border-radius:18px;border-color:var(--ac);z-index:1}
+.hp .jg{margin-top:0;min-height:64px;font-size:23px;border-radius:22px;box-shadow:0 7px 0 #121212}
+.hpu{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:0}.hpu .av{width:44px;height:44px;font-size:20px}
+#hnav{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:532px;margin:0 auto;display:flex;justify-content:flex-start;background:var(--sf);border-radius:28px;padding:8px 16px;z-index:5}#hnav[hidden]{display:none}
+.hn{width:56px;height:56px;min-height:0;padding:0;border:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff}.hn.on{color:var(--ac)}.hn:disabled{opacity:.3}
+.hn i{width:6px;height:6px;border-radius:3px;background:transparent}.hn.on i{background:var(--ac)}
+#brand.lg2{font-size:28px;color:var(--ac);rotate:-4deg;-webkit-text-stroke:5px #121212;paint-order:stroke fill;text-shadow:2px 4px 0 #121212;padding-left:6px}
 </style>
 
 <script id="engine">
@@ -1241,7 +1253,7 @@ const Mus=(()=>{
 })();
 
 /* ---------- telas ---------- */
-function show(id){for(const s of ['home','lobby','setup','treino','game'])$(s).hidden=s!==id;const g=gameCfgHTML();if(id==='setup')setHTML($('gcfg1'),g);if(id==='lobby')setHTML($('gcfg2'),g);if(id==='treino')setHTML($('gcfg3'),g);{const n=!!ls.get('amem.g.name');$('entrar').hidden=n;$('jogar').hidden=!n}$('setup').classList.add('cm');$('treino').classList.add('cm');$('lobby').classList.toggle('cm',mode==='online'&&!room&&!joinMode);for(const e of document.querySelectorAll('[data-seg]'))setHTML(e,segHTML(e.dataset.seg));if(popKind&&(cfgLock()||(popKind==='deck'&&ERA_SET[theme])))popKind='';$('popov').hidden=!popKind;if(popKind)setHTML($('popin'),popHTML());if(id!=='game')$('spec').hidden=true}
+function show(id){for(const s of ['home','lobby','setup','treino','game'])$(s).hidden=s!==id;const g=gameCfgHTML();if(id==='setup')setHTML($('gcfg1'),g);if(id==='lobby')setHTML($('gcfg2'),g);if(id==='treino')setHTML($('gcfg3'),g);{const n=!!ls.get('amem.g.name');$('entrar').hidden=n;$('homep').hidden=!n;$('hnav').hidden=!n;$('home').querySelector('.splash').hidden=n;$('home').classList.toggle('hm',n)}$('setup').classList.add('cm');$('treino').classList.add('cm');$('lobby').classList.toggle('cm',mode==='online'&&!room&&!joinMode);for(const e of document.querySelectorAll('[data-seg]'))setHTML(e,segHTML(e.dataset.seg));if(popKind&&(cfgLock()||(popKind==='deck'&&ERA_SET[theme])))popKind='';$('popov').hidden=!popKind;if(popKind)setHTML($('popin'),popHTML());if(id!=='game')$('spec').hidden=true}
 const ORDER={nome:0,home:0,setup:1,online:1,local:1,treino:1,game:2};
 let lastScreen='';
 function render(){
@@ -1257,7 +1269,7 @@ function paint(enter){
   const playing=!!(S&&S.phase==='play');
   document.body.dataset.theme=curTheme();
   document.documentElement.style.background=getComputedStyle(document.body).getPropertyValue('--bg');
-  $('brand').textContent=mode===null&&!playing&&tab==='jogo'?'':T().title;
+  $('brand').textContent=mode===null&&!playing&&tab==='jogo'&&!ls.get('amem.g.name')?'':T().title;$('brand').classList.toggle('lg2',mode===null&&!playing);
   $('tabs').hidden=!playing;if(!playing&&tab==='diario')tab='jogo';
   for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===tab);
   $('jogo').hidden=tab!=='jogo';$('regras').hidden=tab!=='regras';$('diario').hidden=tab!=='diario';
@@ -1272,11 +1284,14 @@ function paint(enter){
   for(const el of document.querySelectorAll('main section'))el.classList.toggle('enter',!!enter&&!el.hidden&&!el.closest('[hidden]'));
 }
 function renderHome(){
-  const k='home'+theme+(net||'');if(stageKey===k)return;stageKey=k;
+  const nm=ls.get('amem.g.name')||'',k='home'+theme+(net||'')+'|'+nm+'|'+JSON.stringify(gset);if(stageKey===k)return;stageKey=k;
   $('fan').innerHTML=Engine.ROLES.map(r=>pt(r,theme)).join('');
   $('logo').innerHTML=[...T().title].map(c=>'<span>'+esc(c)+'</span>').join('');$('logo').setAttribute('aria-label',T().title);$('edition').textContent='Edição '+T().ed;
-
+  const G0=Engine.setOf({set:gset}),f=[G0.ds[0],'capitao',G0.es[0]];
+  setHTML($('homep'),nm?'<div class="hp"><div class="hpt"><button class="hpe" data-pop="era">Era: <b>'+esc(T().ed)+'</b>'+CHEV+'</button></div><div class="hpf">'+pt(f[0],theme)+pt(f[1],theme)+pt(f[2],theme)+'</div><button class="pri jg" id="jogar">Jogar</button></div>'+
+    '':'');
 }
+
 function renderRules(){
   const th=curTheme(),x=X(),t=T(),c=t.coin;
   if($('regras').dataset.k===th)return;$('regras').dataset.k=th;
