@@ -792,6 +792,8 @@ img.cv,.erab img{object-fit:contain!important;background:none!important;border-r
 .rge .cv{width:52px;height:52px;flex:none}.rge b{flex:1;font-size:20px;font-weight:700}.rge span{color:var(--mu);font-size:14px;font-weight:600}
 .rgp .rgt.rgw{margin:0;font-size:17px;color:#fff}.cft small.rgq{color:var(--ac)}
 .fmh b small{display:block;margin-top:4px;font-family:inherit;font-size:16px;font-weight:600;color:#d9ccff}
+.ic.mo{display:inline-block;width:1.3em;height:1.3em;background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat;vertical-align:-.28em;flex:none}
+#game .coins .ic.mo{width:21px;height:21px}.avl .ic.mo,.rdl .ic.mo{width:18px;height:18px}
 </style>
 
 <script id="engine">
@@ -2199,14 +2201,14 @@ function moment(e){
   if(e.k==='block')m={h:pt(e.role,curTheme()),t:n(e.by)+(e.claim?' também é ':' bloqueia como ')+RN(e.role),s:'block',d:1500};
   if(e.k==='blocked')m={h:'<div class="em">'+ic('shield')+'</div>',t:'Bloqueio valeu',s:'block',d:1300};
   if(e.k==='chal')m=e.had?{h:pt(e.role,curTheme()),t:n(e.on)+' tinha mesmo '+RN(e.role)+'!',sub:n(e.by)+' duvidou e se deu mal.',s:'chal',d:2400}
-    :{h:'<div class="em">'+ic('mask')+'</div>',t:'Era blefe!',sub:n(e.on)+' não tinha '+RN(e.role)+'. '+n(e.by)+' acertou.',s:'chal',d:2400};
+    :{h:'<div class="em">'+'<img class="eri" src="img/ui/ic-mascara.png" alt="">'+'</div>',t:'Era blefe!',sub:n(e.on)+' não tinha '+RN(e.role)+'. '+n(e.by)+' acertou.',s:'chal',d:2400};
   const brk=(inner,cls)=>'<div class="brk'+(cls?' '+cls:'')+'"><span class="h l">'+inner+'</span><span class="h r">'+inner+'</span></div>';
   if(e.k==='lost'){
     queue.push({h:brk(pt(e.role,curTheme())),t:n(e.pid)+' perdeu '+RN(e.role),s:'crack',d:2100});
     if(e.out)queue.push({h:brk('<span class="plq">'+av(e.pid)+'<b>'+n(e.pid)+'</b></span>','wide'),t:'Fora do jogo!',s:'bad',d:2300});
     if(!showing)nextMoment();return;
   }
-  if(e.k==='win')m={h:'<div class="em">'+ic('trophy')+'</div>',t:n(e.pid)+' venceu!',sub:S&&S.why?esc(S.why[0].toUpperCase()+S.why.slice(1)):'',s:'win',d:3200,conf:1};
+  if(e.k==='win')m={h:'<div class="em">'+'<img class="eri" src="img/ui/ic-trofeu.png" alt="">'+'</div>',t:n(e.pid)+' venceu!',sub:S&&S.why?esc(S.why[0].toUpperCase()+S.why.slice(1)):'',s:'win',d:3200,conf:1};
   if(e.k==='era')m={h:'<div class="em"><img class="eri" src="img/ui/ic-'+e.ic+'.png" alt=""></div>',t:e.dec?esc((DECT[e.dec]||(()=>''))()):e.t,sub:e.dec?'Novo decreto':e.sub,s:'turn',d:1700};
   if(!m)return;
   queue.push(m);if(!showing)nextMoment();
@@ -2251,7 +2253,7 @@ function renderGame(){
     const d=(prevCoins[p.id]!=null)?p.coins-prevCoins[p.id]:0;if(d)deltas.push([i,d]);
     return '<div class="pl'+(turn?' turn':'')+(out?' out':'')+'">'+av(p.id)+'<span class="nm"><b>'+esc(p.name)+'</b>'+(()=>{const n=[online&&p.id===uid?'você':'',mode==='treino'&&p.id!==uid?'robô':'',tag].filter(Boolean).join(' · ');return n?'<small'+(/decidindo$/.test(tag)?' class="wait"':'')+'>'+n+'</small>':''})()+'</span>'+
       p.cards.map(c=>c.dead?'<span class="slot dead" title="'+RN(c.r)+'">'+pt(c.r,curTheme())+'</span>':'<span class="slot" aria-label="carta fechada"></span>').join('')+
-      '<span class="coins" aria-label="'+p.coins+' '+T().coin[1]+'">'+ic('coin')+' <b>'+p.coins+'</b></span>'+
+      '<span class="coins" aria-label="'+p.coins+' '+T().coin[1]+'">'+coinIc()+' <b>'+p.coins+'</b></span>'+
       (!online&&!out&&S.st!=='over'?'<button class="x" data-priv="'+p.id+'" aria-label="Ver cartas de '+esc(p.name)+'">'+ic('eye')+'</button>':'')+'</div>';
   }).join(''));
   for(const [i,d] of deltas){
@@ -2275,13 +2277,25 @@ function renderGame(){
   setHTML($('log'),S.log.slice().reverse().map(t=>'<li>'+esc(t)+'</li>').join(''));
 }
 const ACI={guardar:'guardar',entregar:'entregar',marchar:'marchar',perseguir:'perseguir',renda:'oferta',ajuda:'doacao',imposto:'arrecadacao',extorquir:'vaquinha',assassinar:'disciplina',trocar:'missao',examinar:'olho',golpe:'assembleia'};
-const acIcon=k=>{const f=ACI[Engine.baseOf(k)];return f?'<img class="aci" src="img/ui/ac-'+f+'.png" alt="">':'<span class="aci">'+ic(AI(k))+'</span>'};
-const acVal=k=>{const AD=Engine.A(S,k),b=Engine.baseOf(k),fb=S&&S.era&&S.era.k==='genesis'&&S.era.ph==='fartura'?1:0,g=AD.cost?-AD.cost:b==='renda'?Engine.rendaVal(S):b==='ajuda'?2+fb:b==='extorquir'?2:(b==='imposto'&&AD.role==='duque')?3+fb:0;return g?'<span class="avl">'+(g>0?'+':'−')+Math.abs(g)+ic('coin')+'</span>':''};
+/* cada era tem os próprios desenhos; o que não estiver aqui usa o da era de hoje. Nos pacotes, cada carta tem o seu */
+const ERA_ACI={
+  genesis:{renda:'pastoreio',ajuda:'colheita',imposto:'provisao',extorquir:'engano',assassinar:'emboscada',trocar:'disfarce',golpe:'diluvio'},
+  exodo:{renda:'trabalho',ajuda:'mana',imposto:'tributo',extorquir:'tijolos',assassinar:'lanca',golpe:'ic-praga'},
+  reis:{renda:'salario',imposto:'riquezas',extorquir:'vinha',assassinar:'espada',trocar:'justica',golpe:'funda'},
+  exilio:{renda:'racao',ajuda:'favor',imposto:'gestao',extorquir:'saque',assassinar:'trama',trocar:'virada',golpe:'ic-cova'},
+  atos:{renda:'tenda',ajuda:'ic-coleta',imposto:'dobro',extorquir:'truque',assassinar:'grilhoes',trocar:'partilha',golpe:'naufragio'}};
+const ROLE_ACI={burocrata:'ata',burgues:'negocio',especulador:'semeadura',bufao:'brincadeira',benfeitor:'social',socialista:'comunhao'};
+const acSrc=(q,b,r)=>{const n=(ERA_ACI[q]||{})[b]||(!ERA_ACI[q]&&/^(imposto|trocar)$/.test(b)&&ROLE_ACI[r])||ACI[b];return n?'img/ui/'+(n.startsWith('ic-')?n:'ac-'+n)+'.png':''};
+const MOEDA={genesis:'ovelha',exodo:'tijolo',reis:'siclo',exilio:'darico',atos:'denario'};
+const coinIc=q=>{const m=MOEDA[q||curTheme()];if(!m)return ic('coin');const u='url(img/ui/mo-'+m+'.png)';return '<i class="ic mo" aria-hidden="true" style="-webkit-mask-image:'+u+';mask-image:'+u+'"></i>'};
+setTimeout(()=>{const L=new Set(Object.values(ACI).map(n=>'ac-'+n).concat(Object.values(ROLE_ACI).map(n=>'ac-'+n),Object.values(MOEDA).map(n=>'mo-'+n)));for(const q in ERA_ACI)for(const n of Object.values(ERA_ACI[q]))L.add(n.startsWith('ic-')?n:'ac-'+n);for(const n of L){const im=new Image();im.src='img/ui/'+n+'.png'}},3500);
+const acIcon=k=>{const f=acSrc(curTheme(),Engine.baseOf(k),(Engine.A(S,k)||{}).role);return f?'<img class="aci" src="'+f+'" alt="">':'<span class="aci">'+ic(AI(k))+'</span>'};
+const acVal=k=>{const AD=Engine.A(S,k),b=Engine.baseOf(k),fb=S&&S.era&&S.era.k==='genesis'&&S.era.ph==='fartura'?1:0,g=AD.cost?-AD.cost:b==='renda'?Engine.rendaVal(S):b==='ajuda'?2+fb:b==='extorquir'?2:(b==='imposto'&&AD.role==='duque')?3+fb:0;return g?'<span class="avl">'+(g>0?'+':'−')+Math.abs(g)+coinIc()+'</span>':''};
 function balao(pid,role,txt,val){return '<div class="bl"><span class="blw">'+av(pid)+(role?'<span class="blc">'+pt(role,curTheme())+'</span>':'')+'<small>'+esc(nm(pid))+'</small></span><div class="blt">'+txt+(val||'')+'</div></div>'}
 function reactButtons(pid){
   let h='<button data-react="pass" data-pid="'+pid+'">Deixar passar</button>';
   if(S.st==='rblock'||S.canCh)h='<button class="pri amem" data-react="challenge" data-pid="'+pid+'">Amém?</button>'+h;
-  if(S.st==='ract'&&Engine.A(S,S.act.t).claimable)h+='<button data-react="claim" data-pid="'+pid+'">'+ic('coin')+' '+'Também sou '+RN('burgues')+'</button>';
+  if(S.st==='ract'&&Engine.A(S,S.act.t).claimable)h+='<button data-react="claim" data-pid="'+pid+'">'+coinIc()+' '+'Também sou '+RN('burgues')+'</button>';
   for(const r of Engine.blockRoles(S,pid)){const BR=Engine.blockRoles(S,pid);h+='<button'+(BR.length>1?' class="lg"':'')+' data-react="block" data-role="'+r+'" data-pid="'+pid+'">'+(BR.length>1?'Bloquear: '+RN(r):'Bloquear')+'</button>'}
   return h;
 }
@@ -2299,7 +2313,7 @@ function stageHTML(pend){
     const mine=!online||tp.id===uid;
     let h='<div class="tvz">'+(mine&&ui.pick?esc(AN(ui.pick))+(ui.ben?(ui.ben.step==='rich'?': de quem tirar?':': para quem dar?'):': em quem?'):online&&mine?'Sua vez':'Vez de '+esc(tp.name))+'</div>';
     if(!mine)return h+waiting('Aguardando '+esc(tp.name)+' jogar');
-    if(ui.pick)return h+'<div class="stack">'+(ui.ben?(ui.ben.step==='rich'?Engine.benSets(S).rich:Engine.benSets(S).poor(ui.ben.rich)).map(id=>Engine.P(S,id)):S.players.filter(p=>Engine.alive(p)&&p.id!==tp.id)).map(p=>'<button data-target="'+p.id+'" style="display:flex;gap:10px;align-items:center">'+av(p.id)+'<span class="nm" style="text-align:left">'+esc(p.name)+'</span>'+ic('coin')+' '+p.coins+'</button>').join('')+'<button data-cancel="1">Voltar</button></div>';
+    if(ui.pick)return h+'<div class="stack">'+(ui.ben?(ui.ben.step==='rich'?Engine.benSets(S).rich:Engine.benSets(S).poor(ui.ben.rich)).map(id=>Engine.P(S,id)):S.players.filter(p=>Engine.alive(p)&&p.id!==tp.id)).map(p=>'<button data-target="'+p.id+'" style="display:flex;gap:10px;align-items:center">'+av(p.id)+'<span class="nm" style="text-align:left">'+esc(p.name)+'</span>'+coinIc()+' '+p.coins+'</button>').join('')+'<button data-cancel="1">Voltar</button></div>';
     const must=tp.coins>=10;
     if(must)h+='<p class="mu">Com 10 '+t.coin[1]+' ou mais, '+t.acts.golpe.toLowerCase()+' é obrigatório.</p>';
     return h;
@@ -2363,7 +2377,7 @@ const ERA_LAW={
   genesis:[['fartura','Fartura','Por 3 voltas, Pastoreio, Colheita e Provisão rendem 1 a mais.'],['fome','Fome','Nas 3 voltas seguintes, Pastoreio não rende e cada um paga 1 ovelha por volta. Quem não tem ovelha na mão perde uma carta.'],['celeiro','Celeiro','O que você guarda ninguém toma, mas também não volta para a mão.']],
   exodo:[['marchar','Travessia','Cada um anda na trilha até o mar.'],['praga','Pragas','Cada carta perdida é uma praga: quem está na frente recua 1 passo e o botão Praga fica 1 mais barato, até 4.']],
   reis:[['coroa2','Coroa','Quem usa a Funda vira rei. Quem tira uma carta do rei fica com a coroa.'],['tributo','Tributo','No começo da vez dele, o rei recebe 1 siclo de cada um. Em troca, não pode bloquear.']],
-  exilio:[['coroa2','Honra','Ganha 1 quem vence um “Amém?”, pegando um blefe ou provando que falou a verdade, e quem faz um bloqueio valer.'],['decreto','Decreto da volta','Muda a cada volta e vale para todos: Ração vale 2, Cova custa 5, ninguém pede Favor, ninguém faz Saque, ninguém bloqueia ou blefe pego paga 2.']],
+  exilio:[['honra','Honra','Ganha 1 quem vence um “Amém?”, pegando um blefe ou provando que falou a verdade, e quem faz um bloqueio valer.'],['decreto','Decreto da volta','Muda a cada volta e vale para todos: Ração vale 2, Cova custa 5, ninguém pede Favor, ninguém faz Saque, ninguém bloqueia ou blefe pego paga 2.']],
   atos:[['tesouro','Tesouro','Tudo que se paga vai para lá. Quem pega um blefe leva tudo; quem duvida e erra paga 2 para ele.'],['proibido','Limite','Ninguém guarda mais de '+Engine.CAP+' denários. O que passa vai para o tesouro.']]};
 const eraMock=q=>({theme:q,set:ERA_SET[q]||{d:'duque',e:'embaixador'},players:[],era:ERA_SET[q]?{k:q,pragas:0}:null});
 function eraBtn(q,k){
@@ -2391,7 +2405,7 @@ function eraBtn(q,k){
   else if(b==='marchar'){d='Anda 2 passos.'+nb;v='−2'}
   else if(b==='perseguir')d='Alguém recua 1 passo. '+Q+' bloqueia.';
   else if(b==='golpe'){d='Alguém perde uma carta.'+(q==='reis'?' Você fica com a coroa.':q==='exodo'?' Fica 1 mais barata a cada praga, até 4.':'')+nb+(q==='atos'?'':' Com '+N(10)+' é obrigatório.');v='−'+Engine.golpeCost(M)}
-  return '<div class="rgl"><span class="rgi"><img src="img/ui/ac-'+ACI[b]+'.png" alt=""></span><span class="cft"><b>'+esc(Engine.actName(M,k))+'</b>'+(D.role?'<small class="rgq">Dizendo ser '+esc(R[D.role])+'</small>':'')+'<small>'+esc(d)+'</small></span>'+(v?'<span class="avl">'+v+ic('coin')+'</span>':'')+'</div>';
+  return '<div class="rgl"><span class="rgi"><img src="'+acSrc(q,b,D.role)+'" alt=""></span><span class="cft"><b>'+esc(Engine.actName(M,k))+'</b>'+(D.role?'<small class="rgq">Dizendo ser '+esc(R[D.role])+'</small>':'')+'<small>'+esc(d)+'</small></span>'+(v?'<span class="avl">'+v+coinIc(q)+'</span>':'')+'</div>';
 }
 function eraHelp(q){
   const pan=(tit,body)=>'<div class="cfb rgp"><p class="trt">'+tit+'</p>'+body+'</div>',M=eraMock(q);
