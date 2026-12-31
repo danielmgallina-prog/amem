@@ -1,5 +1,14 @@
 # (chave em português, inglês, espanhol, francês). Chave terminada em ~ casa pelo começo do texto.
 ROWS = [
+('Básico', 'Basics', 'Básico', 'Bases'),
+('Cartas', 'Cards', 'Cartas', 'Cartes'),
+('Eras', 'Eras', 'Eras', 'Ères'),
+('Blefe', 'Bluff', 'Farol', 'Bluff'),
+('Perder carta', 'Losing a card', 'Perder carta', 'Perdre une carte'),
+('Pacote Reforma', 'Reformation pack', 'Paquete Reforma', 'Pack Réforme'),
+('Pacote Missões', 'Missions pack', 'Paquete Misiones', 'Pack Missions'),
+('Pacote Avivamento', 'Revival pack', 'Paquete Avivamiento', 'Pack Réveil'),
+('Na sua vez, escolha uma ação', 'On your turn, pick an action', 'En tu turno, elige una acción', 'À ton tour, choisis une action'),
 ('Bloqueio', 'Block', 'Bloqueo', 'Blocage'),
 ('Bloqueia ', 'Blocks ', 'Bloquea ', 'Bloque '),
 ('Não bloqueia nada', 'Blocks nothing', 'No bloquea nada', 'Ne bloque rien'),
