@@ -1,5 +1,10 @@
 # (chave em português, inglês, espanhol, francês). Chave terminada em ~ casa pelo começo do texto.
 ROWS = [
+    ('Ver cartas','See cards','Ver cartas','Voir les cartes'),
+    ('Esconder','Hide','Ocultar','Cacher'),
+    ('Virar carta','Flip card','Girar carta','Retourner la carte'),
+    ('Agora não','Not now','Ahora no','Pas maintenant'),
+    ('Carta coberta','Covered card','Carta cubierta','Carte cachée'),
     ('Jogar de novo','Play again','Jugar de nuevo','Rejouer'),
     ('Voltar ao início','Back to start','Volver al inicio',"Retour à l'accueil"),
     ('venceu','won','ganó','a gagné'),

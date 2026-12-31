@@ -724,6 +724,28 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;pointer
 img.cv,.erab img{object-fit:contain!important;background:none!important;border-radius:0!important}
 .acts.ab .aci{width:23px;height:23px}.acts.ab .an{font-size:12.5px;letter-spacing:-.1px}
 .dkp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:2px 0 14px}.dkp button{min-height:44px;border-radius:14px;border:0;background:var(--sf2);color:#fff;font-size:15px;font-weight:700;box-shadow:none}.dkp button[aria-pressed=true]{background:var(--ac);color:#121212}
+/* ---- ações em leque e cartas cobertas ---- */
+#hand.rd{position:relative}#hand.rd .hand.mao{justify-content:space-between;padding:10px 2px 6px}#hand.rd .hand.mao .cell{width:min(134px,36vw)}
+#hand.rd .hand.mao .cell:nth-child(1){translate:0 0}#hand.rd .hand.mao .cell:nth-child(2){translate:0 6px}
+.rdb{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(84px,21vw);height:min(84px,21vw);min-height:0;padding:0;border-radius:50%;border:5px solid var(--ac);background:var(--sf);box-shadow:0 6px 0 #121212;display:flex;align-items:center;justify-content:center;z-index:3;touch-action:none;animation:rdpulse 2.2s ease-in-out infinite}
+.rdb img{width:48%;height:48%;object-fit:contain;display:block;pointer-events:none}.rdb:disabled{opacity:.35;animation:none;border-color:#6b6678}.rdb:active{scale:.94}
+@keyframes rdpulse{50%{box-shadow:0 6px 0 #121212,0 0 0 9px #c8ff3e30}}
+.rdp{display:flex;align-items:center;gap:8px;margin:0 auto 14px;height:52px;min-height:0;padding:0 22px;border:0;border-radius:26px;background:var(--sf);color:#fff;font-size:18px;font-weight:700;box-shadow:0 6px 0 #121212;white-space:nowrap}.rdp img{width:24px;height:24px;object-fit:contain}
+#hand .hand.mao .card.capa{background-color:var(--ac)!important;background-image:radial-gradient(#a3e01c 3px,transparent 4px)!important;background-size:18px 18px!important;border:6px solid #fff!important}.psa~.pri{min-height:64px;font-size:21px}
+.card.capa{display:flex;align-items:center;justify-content:center;position:relative;width:100%;height:190px;box-sizing:border-box;border:6px solid #fff;border-radius:24px;box-shadow:0 8px 0 #00000055;overflow:hidden;background-color:var(--ac);background-image:radial-gradient(#a3e01c 3px,transparent 4px);background-size:18px 18px}
+.card.capa::before{content:"";position:absolute;inset:9px;border:3px solid #121212;border-radius:13px}
+.card.capa i{position:relative;font-style:normal;font-family:var(--disp);font-weight:700;font-size:56px;line-height:1;color:#fff;rotate:-8deg;text-shadow:-3px -3px 0 #121212,3px -3px 0 #121212,-3px 3px 0 #121212,3px 3px 0 #121212,0 -3px 0 #121212,0 3px 0 #121212,-3px 0 0 #121212,3px 0 0 #121212,5px 8px 0 #121212}
+#rad{position:fixed;inset:0;z-index:60;background:#121212b8;animation:rdfade .16s ease both;touch-action:none}#rad[hidden]{display:none}
+@keyframes rdfade{from{opacity:0}}
+.rdi{position:absolute;width:56px;height:56px;min-height:0;margin:-28px 0 0 -28px;padding:0;border-radius:50%;border:4px solid var(--sf2);background:var(--sf2);box-shadow:0 5px 0 #121212;display:flex;align-items:center;justify-content:center;animation:rdin .22s var(--d) cubic-bezier(.2,.9,.3,1.4) both;transition:scale .12s,background .12s}
+.rdi .aci,.rdi img.aci{width:28px;height:28px;object-fit:contain;pointer-events:none}.rdi.off{opacity:.38}
+.rdi.on{scale:1.25;background:var(--ac);border-color:#fff;z-index:2}.rdi.on .aci{filter:brightness(0)}.rdi.no{animation:rdno .3s}
+@keyframes rdin{from{opacity:0;scale:.3}}@keyframes rdno{25%{translate:-5px 0}75%{translate:5px 0}}
+.rdc{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:5px solid var(--ac);background:var(--sf);box-shadow:0 6px 0 #121212,0 0 0 10px #c8ff3e47;display:flex;align-items:center;justify-content:center;box-sizing:border-box}.rdc img{width:48%;height:48%;object-fit:contain}
+.rdl{position:absolute;left:50%;translate:-50% 0;height:54px;padding:0 22px;border-radius:27px;background:#fff;color:#121212;display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;box-shadow:0 6px 0 #121212;white-space:nowrap}.rdl[hidden]{display:none}.rdl.off{opacity:.6}
+.rdl .avl{display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 10px;border-radius:15px;background:var(--sf);color:var(--ac);font-size:16px}
+.psa{display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 0 2px}.psa .av{width:76px;height:76px;font-size:34px;border:5px solid var(--ac)}.psa h1{margin:0;font-size:26px;text-align:center}
+#game #stage:has(>.tvz:only-child){min-height:0;padding:12px 18px;align-self:center;border-radius:22px}#game #stage:has(>.tvz:only-child) .tvz{margin:0;font-size:17px}.rdb img,.rdc img{width:56%;height:56%}
 </style>
 
 <script id="engine">
@@ -1354,6 +1376,7 @@ function popHTML(){
   const chip=(slot,r)=>'<button class="chip'+(G.roles.includes(r)?' on':'')+'" data-slot="'+slot+'" data-role="'+r+'">'+pt(r,theme)+'<span>'+esc(TH[theme].roles[r])+'</span></button>';
   const head=(t,extra)=>'<div class="jgh"><h1>'+t+'</h1><span class="row">'+(extra||'')+'<button class="jgx" data-popclose="1" aria-label="Fechar">'+XSVG+'</button></span></div>';
   if(popKind==='opt'||popKind==='lang')return optHTML(head);
+  if(popKind==='passa'){const q=S&&S.players[S.turn];if(!q)return '';return '<div class="psa">'+av(q.id)+'<h1>Passe o celular para '+esc(q.name)+'</h1></div><button class="pri wide" data-versim="1">Sou '+esc(q.name)+' · mostrar</button><button class="jb" data-popclose="1">Agora não</button>'}
   if(popKind==='fim')return head('Encerrar a partida?')+'<button class="jb fim" data-fimok="fim">Encerrar para todos</button><button class="jb" data-popclose="1">Continuar jogando</button>';
   if(popKind==='sair')return head('Sair da partida?')+'<button class="jb fim" data-fimok="sair">Sair</button><button class="jb" data-popclose="1">Continuar jogando</button>';
   if(popKind==='nomes')return head('Quem joga?')+'<div class="nmg">'+[0,1,2,3,4,5].map(i=>'<input id="n'+i+'" maxlength="14" autocomplete="off" placeholder="Jogador '+(i+1)+'" value="'+esc(localNames[i]||'')+'">').join('')+'</div><button class="pri wide" data-popclose="1">Pronto</button>';
@@ -1436,7 +1459,7 @@ const Mus=(()=>{
 })();
 
 /* ---------- telas ---------- */
-function show(id){for(const s of ['home','lobby','setup','treino','game'])$(s).hidden=s!==id;const g=gameCfgHTML();if(id==='setup')setHTML($('gcfg1'),g);if(id==='lobby')setHTML($('gcfg2'),g);if(id==='treino')setHTML($('gcfg3'),g);{const n=!!ls.get('amem.g.name');$('entrar').hidden=n;$('homep').hidden=!n;$('hnav').hidden=!n;$('home').querySelector('.splash').hidden=n;$('home').classList.toggle('hm',n)}$('setup').classList.add('cm');$('treino').classList.add('cm');for(const e of document.querySelectorAll('[data-seg]'))setHTML(e,segHTML(e.dataset.seg));if(popKind&&!/^(fim|sair|opt|lang)$/.test(popKind)&&(cfgLock()||(popKind==='deck'&&ERA_SET[theme])))popKind='';$('popov').hidden=!popKind;if(popKind)setHTML($('popin'),popHTML());if(id!=='game')$('spec').hidden=true}
+function show(id){for(const s of ['home','lobby','setup','treino','game'])$(s).hidden=s!==id;const g=gameCfgHTML();if(id==='setup')setHTML($('gcfg1'),g);if(id==='lobby')setHTML($('gcfg2'),g);if(id==='treino')setHTML($('gcfg3'),g);{const n=!!ls.get('amem.g.name');$('entrar').hidden=n;$('homep').hidden=!n;$('hnav').hidden=!n;$('home').querySelector('.splash').hidden=n;$('home').classList.toggle('hm',n)}$('setup').classList.add('cm');$('treino').classList.add('cm');for(const e of document.querySelectorAll('[data-seg]'))setHTML(e,segHTML(e.dataset.seg));if(popKind&&!/^(fim|sair|opt|lang|passa)$/.test(popKind)&&(cfgLock()||(popKind==='deck'&&ERA_SET[theme])))popKind='';$('popov').hidden=!popKind;if(popKind)setHTML($('popin'),popHTML());if(id!=='game')$('spec').hidden=true}
 const ORDER={nome:0,home:0,criar:1,setup:1,online:1,local:1,treino:1,game:2};
 let lastScreen='';
 function render(){
@@ -1999,12 +2022,6 @@ function stageHTML(pend){
     if(ui.pick)return h+'<div class="stack">'+(ui.ben?(ui.ben.step==='rich'?Engine.benSets(S).rich:Engine.benSets(S).poor(ui.ben.rich)).map(id=>Engine.P(S,id)):S.players.filter(p=>Engine.alive(p)&&p.id!==tp.id)).map(p=>'<button data-target="'+p.id+'" style="display:flex;gap:10px;align-items:center">'+av(p.id)+'<span class="nm" style="text-align:left">'+esc(p.name)+'</span>'+ic('coin')+' '+p.coins+'</button>').join('')+'<button data-cancel="1">Voltar</button></div>';
     const must=tp.coins>=10;
     if(must)h+='<p class="mu">Com 10 '+t.coin[1]+' ou mais, '+t.acts.golpe.toLowerCase()+' é obrigatório.</p>';
-    const mineRoles=online?tp.cards.filter(c=>!c.dead).map(c=>c.r):[];
-    h+='<div class="acts ab">'+Engine.actsOf(S).map(k=>{const AD=Engine.A(S,k);
-      const off=(must&&k!=='golpe')||(AD.cost||0)>tp.coins;
-      return '<button class="'+(AD.role&&mineRoles.includes(AD.role)?'own':'')+(Engine.baseOf(k)==='golpe'?' full':'')+'" data-act="'+k+'"'+(off?' disabled':'')+'>'+acIcon(k)+'<span class="an">'+AN(k)+(AD.role&&(curSet().ds.length>1||curSet().es.length>1)&&/^(imposto|trocar|examinar)/.test(k)?'<small class="by">'+esc(RN(AD.role))+'</small>':'')+'</span>'+acVal(k)+'</button>';
-    }).join('')+'</div>';
-    if(!online)h+='<button class="wide" data-priv="'+tp.id+'" style="margin-top:8px">'+ic('eye')+' Ver minhas cartas</button>';
     return h;
   }
   if(S.st==='ract'||S.st==='rblock'){
@@ -2048,14 +2065,62 @@ function handHTML(p,flip){
   const choosing=S.st==='lose'&&S.lose.pid===p.id;
   return (choosing?'<p class="mu">Escolha qual perder.</p>':'')+'<div class="hand'+(choosing?'':' mao')+'">'+p.cards.map((c,i)=>cardHTML(c.r,c.dead?'dead':'',choosing&&!c.dead?'<button class="pick" data-lose="'+i+'">Perder esta</button>':'')).join('')+'</div>';
 }
+function doAct(k){
+  const turnId=S.players[S.turn].id;
+  if(Engine.A(S,k).role==='benfeitor'){   // no empate, escolhe de quem tira e para quem dá
+    const B=Engine.benSets(S);
+    if(B.rich.length>1){ui.pick=k;ui.ben={step:'rich'};return render()}
+    const pp=B.poor(B.rich[0]);
+    if(pp.length>1){ui.pick=k;ui.ben={step:'poor',rich:B.rich[0]};return render()}
+    return play({t:'act',pid:turnId,a:k,rich:B.rich[0],poor:pp[0]});
+  }
+  if(Engine.A(S,k).target){ui.pick=k;render()}else play({t:'act',pid:turnId,a:k});
+}
+/* ---------- ações em leque: botão no meio das cartas; segurar e arrastar, ou tocar ---------- */
+const radCan=()=>!!S&&S.st==='turn'&&!ui.pick&&(mode==='local'||S.players[S.turn].id===uid);
+const radBtn=()=>'<button class="rdb" id="rdb" aria-label="Ações"'+(radCan()?'':' disabled')+'><img src="img/ui/ic-acoes.png" alt=""></button>';
+const Rad=(()=>{
+  let el=null,open=false,hold=false,hi=-1,items=[],pos=[],c={x:0,y:0};
+  const mk=()=>{if(el)return;el=document.createElement('div');el.id='rad';el.hidden=true;document.body.appendChild(el);
+    el.addEventListener('click',e=>{if(hold)return;const it=e.target.closest('[data-ri]');
+      if(it){const i=Number(it.dataset.ri);if(i===hi)return go(i);return setHi(i)}
+      if(e.target.closest('.rdl'))return go(hi);close()})};
+  const list=()=>{const tp=S.players[S.turn],must=tp.coins>=10,L=[];
+    if(radCan())for(const k of Engine.actsOf(S)){const AD=Engine.A(S,k);L.push({k,n:AN(k),ic:acIcon(k),v:acVal(k),off:(must&&k!=='golpe')||(AD.cost||0)>tp.coins})}
+    if(document.querySelector('#hand .card[data-flipc]'))L.push({k:'virar',n:'Virar carta',ic:'<img class="aci" src="img/ui/ic-virar.png" alt="">',v:'',off:false});
+    return L};
+  const setHi=i=>{if(i===hi)return;hi=i;for(const b of el.querySelectorAll('[data-ri]'))b.classList.toggle('on',Number(b.dataset.ri)===i);
+    const l=el.querySelector('.rdl');if(i<0){l.hidden=true;return}const it=items[i];l.hidden=false;l.innerHTML='<b>'+esc(it.n)+'</b>'+it.v;l.classList.toggle('off',it.off);Snd.play('tap')};
+  const go=i=>{const it=items[i];if(!it)return;if(it.off){const b=el.querySelector('[data-ri="'+i+'"]');b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
+    close();Snd.play('tap');if(it.k==='virar'){for(const cd of document.querySelectorAll('#hand .card[data-flipc]'))cd.classList.toggle('turned');Snd.play('card');return}doAct(it.k)};
+  const close=()=>{if(!open)return;open=false;hold=false;hi=-1;el.hidden=true;el.innerHTML=''};
+  const show=btn=>{mk();items=list();if(!items.length)return;const r=btn.getBoundingClientRect();c={x:r.left+r.width/2,y:r.top+r.height/2};
+    const n=items.length,W=innerWidth,R=Math.max(120,Math.min(168,W/2-36,c.y-150)),span=n>8?Math.PI*1.22:Math.PI,a0=Math.PI/2+span/2;
+    pos=items.map((_,i)=>{const a=n===1?Math.PI/2:a0-span*i/(n-1);return {x:c.x+R*Math.cos(a),y:c.y-R*Math.sin(a)}});
+    el.innerHTML='<div class="rdl" hidden style="top:'+Math.max(8,c.y-R-108)+'px"></div>'+items.map((it,i)=>'<button class="rdi'+(it.off?' off':'')+'" data-ri="'+i+'" aria-label="'+esc(it.n)+'" style="left:'+pos[i].x+'px;top:'+pos[i].y+'px;--d:'+(i*18)+'ms">'+it.ic+'</button>').join('')+
+      '<span class="rdc" style="left:'+c.x+'px;top:'+c.y+'px"><img src="img/ui/ic-acoes.png" alt=""></span>';
+    el.hidden=false;open=true;hi=-1};
+  const near=(x,y)=>{let b=-1,bd=46*46;pos.forEach((p,i)=>{const d=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(d<bd){bd=d;b=i}});return b};
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#rdb');if(!b||b.disabled)return;e.preventDefault();Snd.play('tap');show(b);hold=open});
+  document.addEventListener('pointermove',e=>{if(open&&hold)setHi(near(e.clientX,e.clientY))});
+  const up=e=>{if(!open||!hold)return;const i=near(e.clientX,e.clientY);setTimeout(()=>{hold=false},0);if(i>=0){hi=i;go(i)}};
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',()=>{setTimeout(()=>{hold=false},0)});
+  return {close,sync(){if(open&&!document.getElementById('rdb'))close()}};
+})();
+const capaHTML=()=>'<div class="cell"><span class="card capa" role="img" aria-label="Carta coberta"><i>A?</i></span></div>';
 function renderHand(){
   const online=mode!=='local',wrap=$('handwrap');
   if(S.st==='over'){
-    wrap.hidden=true;return;
+    wrap.hidden=true;$('hand').classList.remove('rd');Rad.close();return;
     wrap.hidden=false;$('handtitle').textContent='Cartas de todo mundo';
     setHTML($('hand'),S.players.map(q=>'<p class="mu" style="margin-top:12px">'+esc(q.name)+'</p><div class="hand">'+q.cards.map(c=>cardHTML(c.dead?c.r:(c.was||c.r),c.dead?'dead':'')).join('')+'</div>').join(''));handKey='';return;
   }
-  if(!online){wrap.hidden=true;return}
+  if(!online){
+    if(S.st!=='turn'||ui.pick){wrap.hidden=true;$('hand').classList.remove('rd');Rad.sync();return}
+    const q=S.players[S.turn],vis=ui.shown===q.id;wrap.hidden=false;$('hand').classList.add('rd');
+    setHTML($('hand'),'<button class="rdp" '+(vis?'data-esconder="1"':'data-vercartas="1"')+'><img src="img/ui/ac-olho.png" alt="">'+(vis?'Esconder':'Ver cartas')+'</button>'+
+      (vis?handHTML(q):'<div class="hand mao">'+q.cards.map(c=>c.dead?cardHTML(c.r,'dead',''):capaHTML()).join('')+'</div>')+radBtn());
+    const k2=S.gid+'L'+q.id+(vis?'v':'c');if(k2!==handKey){handKey=k2;if(vis){kick($('hand'),'flip');Snd.play('card')}}Rad.sync();return}
   wrap.hidden=false;
   const p=Engine.P(S,uid);
   if(!p){$('handtitle').textContent='Você está assistindo';const inq=lobby.some(q=>q.id===uid);if(!inq&&!$('specname'))handKey='';
@@ -2064,7 +2129,7 @@ function renderHand(){
     return}
   $('handtitle').textContent='Suas cartas';
   const k=S.gid+p.cards.map(c=>c.r+(c.dead?'x':'')).join()+(S.st==='exch'&&S.players[S.turn].id===uid?'e':'');
-  setHTML($('hand'),handHTML(p));if(k!==handKey){handKey=k;kick($('hand'),'flip');Snd.play('card')}
+  {const hh=handHTML(p),rd=hh.includes('class="hand mao"');$('hand').classList.toggle('rd',rd);setHTML($('hand'),hh+(rd?radBtn():''))}if(k!==handKey){handKey=k;kick($('hand'),'flip');Snd.play('card')}Rad.sync();
 }
 function renderPriv(){
   const o=$('priv'),pv=ui.priv,p=pv&&Engine.P(S,pv.pid);
@@ -2211,16 +2276,11 @@ document.addEventListener('click',e=>{
   if(d.fimok){popKind='';if(d.fimok==='sair'){leaveRoom();mode=null;joinMode=false;ls.set('amem.modo','');return render()}return endGame()}
   if(b.id==='again'){if(mode==='online'&&!isAdm())return;return endGame()}
   const turnId=S.players[S.turn].id;
-  if(d.act){Snd.play('tap');
-    if(Engine.A(S,d.act).role==='benfeitor'){   // no empate, escolhe de quem tira e para quem dá
-      const B=Engine.benSets(S);
-      if(B.rich.length>1){ui.pick=d.act;ui.ben={step:'rich'};return render()}
-      const pp=B.poor(B.rich[0]);
-      if(pp.length>1){ui.pick=d.act;ui.ben={step:'poor',rich:B.rich[0]};return render()}
-      return play({t:'act',pid:turnId,a:d.act,rich:B.rich[0],poor:pp[0]});
-    }
-    if(Engine.A(S,d.act).target){ui.pick=d.act;render()}else play({t:'act',pid:turnId,a:d.act});return}
+  if(d.act){Snd.play('tap');return doAct(d.act)}
   if(d.cancel){ui.pick=null;ui.ben=null;return render()}
+  if(d.vercartas){Snd.play('tap');popKind='passa';return render()}
+  if(d.versim){ui.shown=S.players[S.turn].id;popKind='';Snd.play('card');return render()}
+  if(d.esconder){ui.shown=null;Snd.play('tap');return render()}
   if(d.target&&ui.pick&&ui.ben){
     if(ui.ben.step==='rich'){const pp=Engine.benSets(S).poor(d.target);if(pp.length>1){ui.ben={step:'poor',rich:d.target};Snd.play('tap');return render()}return play({t:'act',pid:turnId,a:ui.pick,rich:d.target,poor:pp[0]})}
     return play({t:'act',pid:turnId,a:ui.pick,rich:ui.ben.rich,poor:d.target});
