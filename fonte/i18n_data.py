@@ -1,5 +1,18 @@
 # (chave em português, inglês, espanhol, francês). Chave terminada em ~ casa pelo começo do texto.
 ROWS = [
+('Sair da partida', 'Leave match', 'Salir de la partida', 'Quitter la partie'),
+('Encerrar a partida?', 'End the match?', '¿Terminar la partida?', 'Terminer la partie ?'),
+('Sair da partida?', 'Leave the match?', '¿Salir de la partida?', 'Quitter la partie ?'),
+('Encerrar para todos', 'End for everyone', 'Terminar para todos', 'Terminer pour tous'),
+('Continuar jogando', 'Keep playing', 'Seguir jugando', 'Continuer à jouer'),
+('Deixar passar', 'Let it pass', 'Dejar pasar', 'Laisser passer'),
+('Bloquear', 'Block', 'Bloquear', 'Bloquer'),
+('Bloquear: ', 'Block: ', 'Bloquear: ', 'Bloquer : '),
+('Sua vez', 'Your turn', 'Tu turno', 'À toi'),
+(' e quero ', ' and I want to ', ' y quiero ', ' et je veux '),
+('Quero ', 'I want to ', 'Quiero ', 'Je veux '),
+(' e bloqueio!', ' and I block!', ' y bloqueo!', ' et je bloque !'),
+('venceu!', 'wins!', '¡ganó!', 'a gagné !'),
 ('Dificuldade dos robôs', 'Robot difficulty', 'Dificultad de los robots', 'Difficulté des robots'),
 ('Robôs na mesa', 'Robots at the table', 'Robots en la mesa', 'Robots à la table'),
 ('Fácil', 'Easy', 'Fácil', 'Facile'),
