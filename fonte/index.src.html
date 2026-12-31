@@ -723,6 +723,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;pointer
 #game.fim{padding-bottom:170px}
 img.cv,.erab img{object-fit:contain!important;background:none!important;border-radius:0!important}
 .acts.ab .aci{width:23px;height:23px}.acts.ab .an{font-size:12.5px;letter-spacing:-.1px}
+.dkp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:2px 0 14px}.dkp button{min-height:44px;border-radius:14px;border:0;background:var(--sf2);color:#fff;font-size:15px;font-weight:700;box-shadow:none}.dkp button[aria-pressed=true]{background:var(--ac);color:#121212}
 </style>
 
 <script id="engine">
@@ -1357,6 +1358,7 @@ function popHTML(){
   if(popKind==='nomes')return head('Quem joga?')+'<div class="nmg">'+[0,1,2,3,4,5].map(i=>'<input id="n'+i+'" maxlength="14" autocomplete="off" placeholder="Jogador '+(i+1)+'" value="'+esc(localNames[i]||'')+'">').join('')+'</div><button class="pri wide" data-popclose="1">Pronto</button>';
   if(popKind==='era')return head('Era da mesa')+'<div class="erag">'+['crente',...ERAS.filter(t=>t!=='crente')].map(t=>'<button class="erab'+(theme===t?' on':'')+'" data-theme="'+t+'"><img src="'+COVER(t)+'" alt="">'+esc(TH[t].ed)+'</button>').join('')+'</div><button class="pri wide" data-popclose="1">Escolher</button>';
   return head('Cartas da mesa','<button class="jgx" data-preset="sorteio" aria-label="Sortear cartas"><img src="img/ui/dado.png" alt="" style="width:22px;height:22px"></button>')+
+    (()=>{const G=Engine.setOf({set:gset}),pk=PRESETS.find(p=>sameSet(G.ds,p[2])&&sameSet(G.es,p[3]));return '<div class="dkp">'+PRESETS.map(p=>'<button data-preset="'+p[0]+'" aria-pressed="'+(pk===p)+'">'+p[1]+'</button>').join('')+'</div>'})()+
     '<p class="dkt">Quem arrecada</p><div class="slots dk">'+Engine.SLOT_D.map(r=>chip('d',r)).join('')+'</div>'+
     '<p class="dkt">Quem troca cartas</p><div class="slots dk">'+Engine.SLOT_E.map(r=>chip('e',r)).join('')+'</div>'+
     '<button class="pri wide" data-popclose="1" style="margin-top:6px">Pronto</button>';
