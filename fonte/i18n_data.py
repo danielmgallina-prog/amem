@@ -1,5 +1,13 @@
 # (chave em português, inglês, espanhol, francês). Chave terminada em ~ casa pelo começo do texto.
 ROWS = [
+('Abrir mesa', 'Open table', 'Abrir mesa', 'Ouvrir la table'),
+('Entrar com código', 'Join with code', 'Entrar con código', 'Entrer avec un code'),
+('Era da mesa', 'Table era', 'Era de la mesa', 'Ère de la table'),
+('Escolher', 'Choose', 'Elegir', 'Choisir'),
+('Quem arrecada', 'Who collects', 'Quién recauda', 'Qui collecte'),
+('Quem troca cartas', 'Who swaps cards', 'Quién cambia cartas', 'Qui échange des cartes'),
+('Personalizado', 'Custom', 'Personalizado', 'Personnalisé'),
+('Multiplayer', 'Multiplayer', 'Multijugador', 'Multijoueur'),
 ('Jogar', 'Play', 'Jugar', 'Jouer'),
 ('Missões', 'Missions', 'Misiones', 'Missions'),
 ('Avivamento', 'Revival', 'Avivamiento', 'Réveil'),

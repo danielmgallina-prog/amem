@@ -97,10 +97,10 @@ input{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--l
 </section>
 <div class="ov" id="jogarov" hidden><div class="in jgin">
   <div class="jgh"><h1>Jogar</h1><button class="jgx" data-jgclose="1" aria-label="Fechar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg></button></div>
-  <button class="jgo" data-go="online"><span class="e" data-ic="phones"></span>Vários celulares</button>
-  <button class="jgo" data-go="local"><span class="e" data-ic="phone"></span>Um celular</button>
-  <button class="jgo" data-go="treino"><span class="e" data-ic="bot"></span>Treinar contra robôs</button>
+  <button class="jgo" data-go="online" data-jm="0">Criar mesa</button>
+  <button class="jgo" data-go="online" data-jm="1">Entrar com código</button>
 </div></div>
+<div class="ov" id="popov" hidden><div class="in jgin gcfg" id="popin"></div></div>
 <section hidden>
 </section>
 
@@ -120,11 +120,13 @@ input{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--l
 </style>
 <section id="lobby" hidden>
   <button class="back" data-go="home">‹ Voltar</button>
-  <h1>Sala de espera</h1>
+  <h1 id="lobbyh">Sala de espera</h1>
+  <div class="seg3" data-seg="online"></div>
   <div class="box" id="share"></div>
   <p class="note" id="lobbynote" role="status"></p>
+  <div class="box gcfg" id="gcfg2"></div>
+  <button class="pri wide" id="mkroom">Abrir mesa</button>
   <div id="lobbybody">
-    <div class="box gcfg" id="gcfg2"></div>
     <div class="box">
       <div class="row"><input id="myname" maxlength="14" placeholder="Seu nome" autocomplete="off"><button class="pri" id="join">Entrar</button></div>
     </div>
@@ -138,8 +140,8 @@ input{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--l
 <!-- ===== Um celular só: nomes ===== -->
 <section id="setup" hidden>
   <button class="back" data-go="home">‹ Voltar</button>
-  <h1>Quem joga?</h1>
-  <p class="mu">De 2 a 6 nomes.</p>
+  <h1>Criar mesa</h1>
+  <div class="seg3" data-seg="local"></div>
   <div class="box gcfg" id="gcfg1"></div>
   <div class="box" id="names" style="display:grid;gap:8px"></div>
   <button class="pri wide" id="startlocal">Começar partida</button>
@@ -149,8 +151,8 @@ input{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--l
 <!-- ===== Treino contra robôs ===== -->
 <section id="treino" hidden>
   <button class="back" data-go="home">‹ Voltar</button>
-  <h1>Treino</h1>
-  <p class="mu">Você contra os robôs. Eles só veem as próprias cartas.</p>
+  <h1>Criar mesa</h1>
+  <div class="seg3" data-seg="treino"></div>
   <div class="box gcfg" id="gcfg3"></div>
   <div class="box">
     <div class="row"><input id="tname" maxlength="14" placeholder="Seu nome" autocomplete="off"></div>
@@ -491,6 +493,20 @@ html,body{overscroll-behavior-y:none}
 .jgx{width:44px;height:44px;min-height:0;padding:0;border-radius:22px;border:0;background:var(--sf2);color:#fff;display:flex;align-items:center;justify-content:center}
 .jgo{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 16px;border-radius:20px;border:0;background:var(--sf2);color:#fff;font-size:19px;font-weight:700;text-align:left}
 .jgo .e{font-size:30px;line-height:1;display:flex}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.seg3 button{display:grid;justify-items:center;gap:6px;min-height:0;padding:12px 4px 10px;border-radius:20px;border:0;background:var(--sf);color:#fff;font-size:14px;font-weight:700;box-shadow:0 5px 0 #00000038}
+.seg3 button img{width:30px;height:30px;display:block}
+.seg3 button[aria-pressed=true]{background:var(--ac);color:#121212;box-shadow:0 5px 0 #121212}.seg3 button[aria-pressed=true] img{filter:brightness(0)}
+.box.gcfg button.cfr{background:none;box-shadow:none;padding:0}
+.cfr{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:0;margin:0 0 12px;border:0;background:none;color:#fff;text-align:left;box-shadow:none}
+.cfr .cv{width:52px;height:52px;border-radius:14px;object-fit:cover;flex:none}.cft{flex:1;display:grid;min-width:0}.cft small{color:var(--mu);font-size:13px;font-weight:600}.cft b{font-size:20px;font-weight:700}
+.cfa{width:48px;height:48px;min-height:0;padding:0;border-radius:24px;border:0;background:var(--sf2);display:flex;align-items:center;justify-content:center;flex:none}.cfa img{width:22px;height:22px;display:block}
+.cfp{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,64px);gap:8px}.cfp .pt{aspect-ratio:6/7;border-radius:12px;overflow:hidden;display:block;border:2px solid #fff}.cfp .pt img{width:100%;height:100%;object-fit:cover;display:block}
+#popov{background:#000000b0;z-index:40}#popin{max-height:86vh;overflow:auto}
+.erag{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.erab{display:grid;justify-items:center;gap:6px;min-height:0;padding:6px 6px 8px;border-radius:18px;border:0;background:var(--sf2);color:#fff;font-size:14px;font-weight:700}
+.erab img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:13px;display:block}.erab.on{outline:3px solid var(--ac);color:var(--ac)}
+#mkroom{margin-top:12px}
 </style>
 
 <script id="engine">
@@ -1076,20 +1092,35 @@ const AV=k=>{const r=Engine.roleOf({set:curSet()},k),x=X();return (r&&x.rverb[r]
 const AI=k=>(X().act[Engine.baseOf(k)]||['eye'])[0];
 const PRESETS=[['classico','Clássico',['duque'],['embaixador']],['reforma','Reforma',['duque'],['inquisidor']],['missoes','Missões',['duque'],['bufao','socialista','benfeitor']],['avivamento','Avivamento',['burocrata','burgues','especulador'],['embaixador']]];
 const sameSet=(a,b)=>a.length===b.length&&a.every(r=>b.includes(r));
+const XSVG='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>';
+const CHEV='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;flex:none;color:var(--mu)"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const COVER=t=>'img/ui/capa-'+(t==='crente'?'hoje':t)+'.webp';
+const SEGS=[['online','Multiplayer','modo-multi'],['local','Um celular','modo-umcel'],['treino','Treino','modo-treino']];
+const segHTML=m=>SEGS.map(x=>'<button data-go="'+x[0]+'" aria-pressed="'+(x[0]===m)+'"><img src="img/ui/'+x[2]+'.png" alt=""><span>'+x[1]+'</span></button>').join('');
+let popKind='',joinMode=false;
+const cfgLock=()=>mode==='online'&&!!room&&!isAdm();
 function gameCfgHTML(){
-  const lock=mode==='online'&&!isAdm(),dis=lock?' disabled':'';
-  const G=Engine.setOf({set:gset}),one=G.ds.length===1&&G.es.length===1;
-  const chip=(slot,r)=>'<button class="chip'+(G.roles.includes(r)?' on':'')+'" data-slot="'+slot+'" data-role="'+r+'"'+dis+'>'+pt(r,theme)+'<span>'+esc(TH[theme].roles[r])+'</span></button>';
-  const fix=r=>'<span class="chip on fix">'+pt(r,theme)+'<span>'+esc(TH[theme].roles[r])+'</span></span>';
-  const a=admName();
+  const lock=cfgLock(),dis=lock?' disabled':'',G=Engine.setOf({set:gset}),a=admName();
+  const pk=PRESETS.find(p=>sameSet(G.ds,p[2])&&sameSet(G.es,p[3]));
+  const nm=ERA_SET[theme]?'Cartas desta era':(pk?pk[1]:'Personalizado');
+  const prev=ERA_SET[theme]?G.roles:[...G.ds,...G.es];
   return (lock?'<p class="mu" style="margin:0 0 10px">'+(a?'Só '+esc(a)+' pode mudar a mesa.':'Aguardando quem criou a mesa.')+'</p>':'')+
-    '<p class="mu" style="margin:0 0 6px">Era</p><div class="chips">'+ERAS.map(t=>'<button class="pre'+(theme===t?' on':'')+'" data-theme="'+t+'"'+dis+'>'+esc(TH[t].ed)+'</button>').join('')+'</div>'+
-    (ERA_SET[theme]?'<p class="mu sl2">Cartas desta era</p><div class="slots">'+G.roles.map(fix).join('')+'</div>':
-    '<p class="mu" style="margin:10px 0 6px">Cartas da mesa</p><div class="chips">'+PRESETS.map(p=>'<button class="pre'+(sameSet(G.ds,p[2])&&sameSet(G.es,p[3])?' on':'')+'" data-preset="'+p[0]+'"'+dis+'>'+p[1]+'</button>').join('')+'<button class="pre" data-preset="sorteio"'+dis+'>Sorteio</button></div>'+
-    '<p class="mu sl2">Sempre na mesa</p><div class="slots">'+['assassino','capitao','condessa'].map(fix).join('')+'</div>'+
-    '<p class="mu sl2">Para cobrar: uma ou mais</p><div class="slots">'+Engine.SLOT_D.map(r=>chip('d',r)).join('')+'</div>'+
-    '<p class="mu sl2">Para trocar: uma ou mais</p><div class="slots">'+Engine.SLOT_E.map(r=>chip('e',r)).join('')+'</div>');
+    '<button class="cfr" data-pop="era"'+dis+'><img class="cv" src="'+COVER(theme)+'" alt=""><span class="cft"><small>Era</small><b>'+esc(TH[theme].ed)+'</b></span>'+(lock?'':CHEV)+'</button>'+
+    '<div class="cfr"><span class="cft"><small>Cartas da mesa</small><b>'+nm+'</b></span>'+(lock||ERA_SET[theme]?'':'<button class="cfa" data-pop="deck" aria-label="Personalizar cartas"><img src="img/ui/ajustes.png" alt=""></button>')+'</div>'+
+    '<div class="cfp">'+prev.slice(0,6).map(r=>pt(r,theme)).join('')+'</div>';
 }
+function popHTML(){
+  const G=Engine.setOf({set:gset});
+  const chip=(slot,r)=>'<button class="chip'+(G.roles.includes(r)?' on':'')+'" data-slot="'+slot+'" data-role="'+r+'">'+pt(r,theme)+'<span>'+esc(TH[theme].roles[r])+'</span></button>';
+  const head=(t,extra)=>'<div class="jgh"><h1>'+t+'</h1><span class="row">'+(extra||'')+'<button class="jgx" data-popclose="1" aria-label="Fechar">'+XSVG+'</button></span></div>';
+  if(popKind==='era')return head('Era da mesa')+'<div class="erag">'+ERAS.map(t=>'<button class="erab'+(theme===t?' on':'')+'" data-theme="'+t+'"><img src="'+COVER(t)+'" alt="">'+esc(TH[t].ed)+'</button>').join('')+'</div><button class="pri wide" data-popclose="1">Escolher</button>';
+  return head('Cartas da mesa','<button class="jgx" data-preset="sorteio" aria-label="Sortear cartas"><img src="img/ui/dado.png" alt="" style="width:22px;height:22px"></button>')+
+    '<div class="chips">'+PRESETS.map(p=>'<button class="pre'+(sameSet(G.ds,p[2])&&sameSet(G.es,p[3])?' on':'')+'" data-preset="'+p[0]+'">'+p[1]+'</button>').join('')+'</div>'+
+    '<p class="mu sl2">Quem arrecada</p><div class="slots">'+Engine.SLOT_D.map(r=>chip('d',r)).join('')+'</div>'+
+    '<p class="mu sl2">Quem troca cartas</p><div class="slots">'+Engine.SLOT_E.map(r=>chip('e',r)).join('')+'</div>'+
+    '<button class="pri wide" data-popclose="1" style="margin-top:6px">Pronto</button>';
+}
+
 
 
 /* ---------- som (sintetizado, sem arquivos) ---------- */
@@ -1161,7 +1192,7 @@ const Mus=(()=>{
 })();
 
 /* ---------- telas ---------- */
-function show(id){for(const s of ['home','lobby','setup','treino','game'])$(s).hidden=s!==id;const g=gameCfgHTML();if(id==='setup')setHTML($('gcfg1'),g);if(id==='lobby')setHTML($('gcfg2'),g);if(id==='treino')setHTML($('gcfg3'),g);if(id!=='game')$('spec').hidden=true}
+function show(id){for(const s of ['home','lobby','setup','treino','game'])$(s).hidden=s!==id;const g=gameCfgHTML();if(id==='setup')setHTML($('gcfg1'),g);if(id==='lobby')setHTML($('gcfg2'),g);if(id==='treino')setHTML($('gcfg3'),g);for(const e of document.querySelectorAll('[data-seg]'))setHTML(e,segHTML(e.dataset.seg));if(popKind&&(cfgLock()||(popKind==='deck'&&ERA_SET[theme])))popKind='';$('popov').hidden=!popKind;if(popKind)setHTML($('popin'),popHTML());if(id!=='game')$('spec').hidden=true}
 const ORDER={home:0,setup:1,online:1,local:1,treino:1,game:2};
 let lastScreen='';
 function render(){
@@ -1452,10 +1483,10 @@ function inviteImage(name,code){
 }
 function renderLobby(){
   const p2p=net==='p2p';
-  $('lobbybody').hidden=p2p&&!room;
+  const pre=p2p&&!room;$('lobbybody').hidden=pre;$('lobbyh').textContent=pre?(joinMode?'Entrar com código':'Criar mesa'):'Sala de espera';$('lobby').querySelector('[data-seg]').hidden=!pre||joinMode;$('gcfg2').hidden=pre&&joinMode;$('mkroom').hidden=!pre||joinMode;$('share').hidden=pre&&!joinMode;
   setHTML($('share'),p2p?(room
       ?'<p class="mu">Código da mesa</p><p class="addr code">'+esc(room.code)+'</p><div class="row"><button class="wide pri" id="invite">Convidar</button><button id="leaveroom">Sair</button></div>'+(room.host?'<p class="mu" style="margin-top:10px">Deixe o jogo aberto na tela até todo mundo entrar.</p>':'')
-      :'<div class="stack"><button class="pri" id="mkroom">Criar mesa</button><div class="row"><input id="code" maxlength="4" placeholder="Código" autocapitalize="characters" autocomplete="off"><button id="joinroom">Entrar</button></div></div>')
+      :'<div class="row"><input id="code" maxlength="4" placeholder="Código" autocapitalize="characters" autocomplete="off"><button class="pri" id="joinroom">Entrar</button></div>')
     :net==='lan'?'<p class="mu">No mesmo Wi‑Fi, abram:</p><p class="addr">'+esc(location.host)+'</p>'
     :'<p class="mu">Aqui cada um precisa de conta Claude e convite como <b>Editor</b>. Os detalhes estão em Regras.</p>');
   $('count').textContent=lobby.length?'('+lobby.length+')':'';
@@ -1824,7 +1855,9 @@ document.addEventListener('click',e=>{
   if(d.install){if(installEvt){const ev=installEvt;installEvt=null;try{ev.prompt()}catch(e){}renderCfg()}return}
   if(d.cfgclose){Snd.play('tap');$('ajustes').hidden=true;return}
   if(d.tab){tab=d.tab==='regras'&&tab==='regras'?'jogo':d.tab;Snd.play('tap');return render()}
-  if((d.preset||d.slot||d.theme)&&mode==='online'&&!isAdm())return;
+  if(d.pop){Snd.play('tap');popKind=d.pop;return render()}
+  if(d.popclose){Snd.play('tap');popKind='';return render()}
+  if((d.preset||d.slot||d.theme)&&cfgLock())return;
   if(d.preset){const p=PRESETS.find(q=>q[0]===d.preset),pk=a=>a[Math.floor(Math.random()*a.length)];gset=normSet(p?{roles:[...p[2],...p[3]]}:{d:pk(Engine.SLOT_D),e:pk(Engine.SLOT_E)});ls.set('amem.set',JSON.stringify(gset));Snd.play('card');if(mode==='online')putCfg();return render()}
   if(d.slot){{/* toca para pôr ou tirar; cada linha fica com pelo menos uma */
     const G=Engine.setOf({set:gset}),L=(d.slot==='d'?G.ds:G.es).slice(),k=L.indexOf(d.role);if(k>=0){if(L.length>1)L.splice(k,1)}else L.push(d.role);
@@ -1834,7 +1867,7 @@ document.addEventListener('click',e=>{
     Snd.play('tap');
     clearTimeout(botT);
     if(d.go==='home'){mode=null;S=null;ls.set('amem.modo','')}
-    else{mode=d.go;S=null;ls.set('amem.modo',mode);
+    else{mode=d.go;S=null;ls.set('amem.modo',mode);joinMode=d.jm==='1';
       if(mode==='online'){$('myname').value=$('myname').value||ls.get('amem.g.name')||'';connect()}
       else if(mode==='treino'){needId();try{const s=ls.get('amem.treino');if(s)S=JSON.parse(s)}catch(x){S=null}if(S&&!(S.phase==='play'&&Engine.P(S,uid)))S=null;botMem={};botPlan={};setTimeout(botSoon,0)}
       else{try{const s=ls.get('amem.g.local');if(s)S=JSON.parse(s)}catch(x){S=null}}
