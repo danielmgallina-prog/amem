@@ -553,7 +553,7 @@ main>div>section.hm:not(#game),main>section.hm{background:none;box-shadow:none;p
 .hpf .pt:nth-child(1){left:calc(50% - 138px);rotate:-9deg}.hpf .pt:nth-child(3){left:calc(50% + 45px);rotate:9deg}.hpf .pt:nth-child(2){left:calc(50% - 52px);top:2px;width:105px;height:124px;border-radius:18px;border-color:var(--ac);z-index:1}
 .hp .jg{margin-top:0;min-height:64px;font-size:23px;border-radius:22px;box-shadow:0 7px 0 #121212}
 .hpu{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:0}.hpu .av{width:44px;height:44px;font-size:20px}
-#hnav{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:532px;margin:0 auto;display:flex;justify-content:flex-start;background:var(--sf);border-radius:28px;padding:8px 16px;z-index:5}#hnav[hidden]{display:none}
+#hnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;background:var(--sf);border-radius:24px;padding:8px 14px;z-index:5}#hnav[hidden]{display:none}
 .hn{width:56px;height:56px;min-height:0;padding:0;border:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff}.hn.on{color:var(--ac)}.hn:disabled{opacity:.3}
 .hn i{width:6px;height:6px;border-radius:3px;background:transparent}.hn.on i{background:var(--ac)}
 #brand.lg2{font-size:28px;color:var(--ac);rotate:-4deg;-webkit-text-stroke:5px #121212;paint-order:stroke fill;text-shadow:2px 4px 0 #121212;padding-left:6px}
@@ -1907,7 +1907,7 @@ function renderPriv(){
 }
 
 /* ---------- versão nova no ar: encerra a partida e recarrega todo mundo, para ninguém ficar preso entre duas versões ---------- */
-const BUILD='20261231-0737-8ac4de';let updating=false;
+const BUILD='20261231-0738-c4e502';let updating=false;
 function checkUpdate(){
   if(updating||typeof fetch!=='function'||!/^https?:$/.test(location.protocol))return;
   fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
