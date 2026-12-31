@@ -1348,6 +1348,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='code')codeBoxe
 (function(){const vv=window.visualViewport;if(!vv)return;const up=()=>{const kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));document.documentElement.style.setProperty('--kb',(kb>60?kb:0)+'px')};vv.addEventListener('resize',up);vv.addEventListener('scroll',up);window.addEventListener('focusin',()=>setTimeout(up,250));window.addEventListener('focusout',()=>setTimeout(up,250))})();
 function openJogar(st){jgState=st;setHTML($('jogarin'),jogarHTML());$('jogarov').hidden=false;if(st==='code'){codeBoxes();setTimeout(()=>{const el=$('code');if(el)el.focus()},60)}if(st==='nome')setTimeout(()=>{const el=$('nomein');if(el)el.focus()},60)}
 function closeJogar(){$('jogarov').hidden=true;setHTML($('jogarin'),'')}
+document.addEventListener('click',e=>{if(e.target===$('jogarov')){Snd.play('tap');closeJogar()}else if(e.target===$('popov')&&popKind){Snd.play('tap');popKind='';render()}});
 function popHTML(){
   const G=Engine.setOf({set:gset});
   const chip=(slot,r)=>'<button class="chip'+(G.roles.includes(r)?' on':'')+'" data-slot="'+slot+'" data-role="'+r+'">'+pt(r,theme)+'<span>'+esc(TH[theme].roles[r])+'</span></button>';
