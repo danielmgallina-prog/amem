@@ -1696,81 +1696,227 @@ function loadPeer(){
   if(window.Peer)return Promise.resolve();
   return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='peerjs.min.js';sc.onload=()=>window.Peer?ok():no();sc.onerror=no;document.head.appendChild(sc)});
 }
-function p2pDB(code,host,onState){
-  const store={},subs=new Set(),conns=new Set(),key='amem.host.'+code;let ready=false,link=null,dead=false,met=false,heard=0,seek=0;const waiting=[];
+function p2pDB(code,host,onState,opt){
+  /* A mesa mora no celular de quem a segura, mas todos têm a cópia inteira. Se ele some (minimizou, fechou, caiu), outro assume com um número
+     novo de mandato (g): o código da mesa é o mesmo. O servidor de encontros só aceita um dono por endereço, então nunca há dois com o mesmo g. */
+  opt=opt||{};const store={},subs=new Set(),conns=new Set(),key='amem.host.'+code,base=roomId(code),rid=n=>n?base+'-'+n:base;
+  let g=opt.g||0,ready=false,link=null,dead=false,met=false,heard=0,seek=0,hu='',peer=null,door=null,doorT=0,hid=0,bye=0,busy=false,parked=false,gen=0,alone=0;
+  const waiting=[],me=()=>opt.me?opt.me():'',nap=t=>new Promise(r=>setTimeout(r,t));
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const settle=()=>{for(let i=waiting.length-1;i>=0;i--){const w=waiting[i];if(w.m.op==='set'?same(store[w.m.path],w.m.data):!(w.m.path in store)){clearTimeout(w.t);waiting.splice(i,1);w.ok()}}};
   const fire=()=>subs.forEach(f=>f());
   const snap=p=>({id:p.split('/').pop(),exists:p in store,data:()=>store[p],metadata:{fromCache:false}});
-  const sub=g=>{subs.add(g);g()};
+  const sub=f=>{subs.add(f);f()};
   const valid=m=>m&&typeof m.path==='string'&&/^golpe[\w-]*\/[\w-]{1,80}$/.test(m.path)&&(m.op==='del'||(m.op==='set'&&m.data&&typeof m.data==='object'));
+  /* jogada atrasada não apaga uma mais nova da mesma partida */
+  const velha=m=>{const o=store['golpe/mesa'],n=m.data;return m.op==='set'&&m.path==='golpe/mesa'&&o&&n&&o.gid&&o.gid===n.gid&&n.v<=o.v&&!same(o,n)};
   const apply=m=>{if(m.op==='set')store[m.path]=m.data;else delete store[m.path]};
-  const cast=()=>{const m={t:'store',store};conns.forEach(c=>{if(c.open)c.send(m)});ls.set(key,JSON.stringify(store))};
+  const guarda=()=>ls.set(key,JSON.stringify(store));
+  const pack=()=>({t:'store',store,g,hu:me()});
+  const cast=()=>{const m=pack();conns.forEach(c=>{if(c.open)c.send(m)});guarda()};
+  const role=()=>opt.role&&opt.role(host,g);
   if(host){try{Object.assign(store,JSON.parse(ls.get(key)||'{}'))}catch(e){}}
-  let peer=null,hid=0,bootT=0;
-  const dial=()=>{
-    if(dead||!peer||peer.destroyed||peer.disconnected)return;
-    const L=link=peer.connect(roomId(code),{reliable:true,serialization:'json'});
-    if(!L)return;
-    L.on('open',()=>{met=true;seek=0;heard=Date.now();onState('ok')});
-    L.on('data',m=>{heard=Date.now();if(m&&m.t==='store'&&m.store&&typeof m.store==='object'){for(const k in store)delete store[k];Object.assign(store,m.store);ready=true;settle();fire()}});
-    L.on('close',()=>{if(dead||link!==L)return;onState('lost');setTimeout(dial,2500)});
-  };
-  // religa do zero: no celular a primeira ligação pode falhar e a biblioteca desiste de vez
-  const reboot=()=>{if(dead)return;clearTimeout(bootT);bootT=setTimeout(boot,2500)};
-  function boot(){
-    if(dead)return;
-    try{if(peer&&!peer.destroyed)peer.destroy()}catch(e){}
-    const P=peer=host?new Peer(roomId(code),{debug:0}):new Peer({debug:0});
-    if(host&&!ready)onState('opening');
-    P.on('open',()=>{if(P!==peer)return;if(host){ready=true;onState('ok');fire()}else dial()});
+  const kill=p=>{try{if(p&&!p.destroyed)p.destroy()}catch(e){}};
+  /* ---- quem segura a mesa ---- */
+  const serve=P=>{
     P.on('connection',c=>{
-      if(!host)return;
-      conns.add(c);
-      c.on('open',()=>c.send({t:'store',store}));
-      c.on('data',m=>{if(m&&m.t==='ping'){if(c.open)c.send({t:'pong'});return}if(valid(m)){apply(m);cast();fire()}});
+      if(P!==peer)return;
+      if(!host){c.on('open',()=>{if(!host)c.send({t:'moved',g})});return}   // já não seguro a mesa: aponto quem segura
+      conns.add(c);alone=0;
+      c.on('open',()=>c.send(pack()));
+      c.on('data',m=>{
+        if(!host)return;
+        if(m&&m.t==='ping'){c.who=m.u||c.who;c.at=Date.now();if(c.open)c.send({t:'pong'});return}
+        if(!valid(m))return;c.at=Date.now();
+        if(velha(m)){if(c.open){c.send({t:'no',path:m.path});c.send(pack())}return}
+        apply(m);cast();fire()});
       c.on('close',()=>conns.delete(c));c.on('error',()=>conns.delete(c));
     });
-    P.on('error',e=>{
-      if(dead||P!==peer)return;const t=e&&e.type;
-      if(t==='peer-unavailable'&&met){onState('lost');setTimeout(dial,2500);return}
-      if(t==='peer-unavailable'&&!host){seek++;onState(seek>16?'seeklong':'seeking');setTimeout(dial,seek>16?4000:2500);return}   // não desiste: quem criou pode ter saído do jogo para mandar o convite
-      if(t==='unavailable-id'){onState('taken');return}
-      onState('error');
-      if(P.destroyed)reboot();
-    });
-    P.on('disconnected',()=>{if(dead||P!==peer)return;setTimeout(()=>{if(dead||P!==peer)return;if(P.destroyed)return reboot();try{P.reconnect()}catch(e){reboot()}},600)});
-    P.on('close',()=>{if(!dead&&P===peer)reboot()});
+  };
+  /* mandato acima de 0: atende também no endereço original, para quem entra pelo código ser levado ao lugar certo */
+  const openDoor=()=>{
+    clearTimeout(doorT);if(dead||!host||!g||parked)return;
+    const D=door=new Peer(base,{debug:0});
+    D.on('connection',c=>c.on('open',()=>{c.send({t:'moved',g});setTimeout(()=>{try{c.close()}catch(e){}},1500)}));
+    const again=()=>{if(D!==door)return;kill(D);clearTimeout(doorT);doorT=setTimeout(openDoor,12000)};
+    D.on('error',again);D.on('disconnected',again);
+  };
+  const shut=()=>{clearTimeout(doorT);const d=door;door=null;kill(d);conns.forEach(c=>{try{c.close()}catch(e){}});conns.clear()};
+  /* pede para ser dono do mandato n: 'ok', 'taken' ou 'fail' */
+  const claim=n=>new Promise(r=>{
+    const P=new Peer(rid(n),{debug:0});let done=false;const end=x=>{if(done)return;done=true;clearTimeout(t);if(x!=='ok')kill(P);r(x==='ok'?P:x)};
+    const t=setTimeout(()=>end('fail'),9000);
+    P.on('open',()=>end('ok'));P.on('error',e=>end(e&&e.type==='unavailable-id'?'taken':'fail'));
+  });
+  const reign=(P,n)=>{
+    const old=peer;host=true;g=n;peer=P;parked=false;met=true;seek=0;link=null;hu=me();gen++;if(old!==P)kill(old);
+    serve(P);wireHost(P);ready=true;role();
+    for(const w of waiting.splice(0)){clearTimeout(w.t);if(velha(w.m))w.no({code:'stale'});else{apply(w.m);w.ok()}}
+    guarda();onState('ok');fire();cast();openDoor();
+  };
+  function wireHost(P){
+    P.on('disconnected',()=>{if(dead||P!==peer||!host)return;setTimeout(()=>{if(dead||P!==peer||P.destroyed||!P.disconnected)return;try{P.reconnect()}catch(e){}},600)});
+    P.on('error',e=>{if(dead||P!==peer||!host)return;const t=e&&e.type;if(t==='unavailable-id'){regain()}else if(t!=='peer-unavailable'&&!conns.size)onState('error')});
+    P.on('close',()=>{if(!dead&&P===peer&&host&&!parked)regain()});
   }
-  boot();
+  /* ---- quem está ligado a ela ---- */
+  const anon=()=>new Promise(r=>{
+    if(peer&&!peer.destroyed&&!peer.disconnected&&peer.open)return r(peer);
+    const P=new Peer({debug:0});let d=false;const end=x=>{if(d)return;d=true;clearTimeout(t);r(x)};const t=setTimeout(()=>{end(null);if(P!==peer)kill(P)},9000);
+    P.on('open',()=>{if(!host){if(peer!==P)kill(peer);peer=P}end(P)});P.on('error',()=>{});P.on('disconnected',()=>{if(d&&P===peer&&!P.destroyed)try{P.reconnect()}catch(e){}});
+    if(host)P.temp=true;
+  });
+  /* procura em vários mandatos ao mesmo tempo e fica com o mais novo; null se ninguém responder */
+  const scan=async(list,min,ms)=>{
+    const P=await anon();if(!P)return null;
+    const res=await new Promise(done=>{
+      let best=null,t2=0,left=new Set(list),fim=false;const tried=new Set();
+      const end=()=>{if(fim)return;fim=true;clearTimeout(t1);clearTimeout(t2);P.off&&P.off('error',onE);done(best)};
+      const t1=setTimeout(end,ms||3500);
+      const gone=n=>{left.delete(n);if(!left.size)end()};
+      const onE=e=>{if(!e||e.type!=='peer-unavailable')return;const m=/([\w-]+)\s*$/.exec(String(e.message||''));for(const n of [...left])if(m&&m[1]===rid(n))gone(n)};
+      const go=n=>{
+        if(tried.has(n))return;tried.add(n);left.add(n);
+        const L=P.connect(rid(n),{reliable:true,serialization:'json'});if(!L)return gone(n);
+        L.on('data',m=>{
+          if(fim)return;
+          if(m&&m.t==='moved'){try{L.close()}catch(e){}if(m.g>=min)go(m.g);gone(n);return}
+          if(m&&m.t==='store'&&m.store){const mg=m.g||0;if(mg<min){try{L.close()}catch(e){}return gone(n)}
+            if(best&&best.g>=mg){try{L.close()}catch(e){}}else{if(best)try{best.L.close()}catch(e){}best={L,g:mg,m}}
+            left.delete(n);clearTimeout(t2);if(left.size)t2=setTimeout(end,500);else end()}
+        });
+        L.on('error',()=>gone(n));
+      };
+      P.on('error',onE);for(const n of [...left])go(n);
+    });
+    if(P.temp&&!res)kill(P);
+    return res?Object.assign(res,{P}):null;
+  };
+  const take=m=>{for(const k in store)delete store[k];Object.assign(store,m.store);hu=m.hu||hu};
+  const adopt=r=>{
+    const L=r.L,mine=store['golpe/mesa'],back=ready&&mine?JSON.parse(JSON.stringify(mine)):null;
+    if(host||parked){shut();if(peer!==r.P)kill(peer)}
+    r.P.temp=false;peer=r.P;host=false;parked=false;g=r.g;met=true;seek=0;bye=0;gen++;link=L;heard=Date.now();role();
+    const wire=m=>{
+      heard=Date.now();if(link!==L||!m)return;
+      if(m.t==='store'&&m.store&&typeof m.store==='object'){take(m);ready=true;settle();fire()}
+      else if(m.t==='no'){for(let i=waiting.length-1;i>=0;i--)if(waiting[i].m.path===m.path){const w=waiting.splice(i,1)[0];clearTimeout(w.t);w.no({code:'stale'})}}
+      else if(m.t==='bye'){const k=bye=Date.now();setTimeout(()=>{if(bye===k&&link===L)lost(true)},4000)}
+      else if(m.t==='back')bye=0;
+    };
+    L.on('data',wire);L.on('close',()=>{if(!dead&&link===L)lost(!!bye)});L.on('error',()=>{if(!dead&&link===L)lost(!!bye)});
+    try{L.send({t:'ping',u:me()})}catch(e){}
+    const nw=r.m.store['golpe/mesa'];   // eu tinha uma jogada mais nova que o novo dono não chegou a receber
+    if(back&&nw&&back.gid&&back.gid===nw.gid&&back.v>nw.v)L.send({op:'set',path:'golpe/mesa',data:back});
+    for(const w of waiting)L.send(w.m);
+    onState('ok');wire(r.m);
+  };
+  const rank=()=>{const ids=Object.keys(store).filter(k=>k.startsWith('golpe-jogadores/')).map(k=>[k.split('/')[1],Number(store[k].t)||0]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).filter(x=>x!==hu),i=ids.indexOf(me());return i<0?ids.length+Math.random():i};
+  /* a mesa sumiu: tenta achar quem assumiu; se não houver ninguém, assume */
+  async function lost(gone){
+    if(busy||dead||host)return;busy=true;const L=link;link=null;bye=0;try{L&&L.close()}catch(e){}
+    onState('swap');let first=gone?g+1:g,n=0;
+    try{
+      while(!dead&&!host&&!link){
+        if(n===0&&gone)await nap(rank()*1400);
+        const r=await scan([...new Set([first,g+1,g+2,g+3,g+4,0])].filter(x=>x>=first||x===0),first,n?3000:gone?2200:3500);
+        if(dead||host)break;
+        if(r){adopt(r);break}
+        n++;
+        if(n===1&&!gone)await nap(rank()*1400);
+        if(document.hidden||!ready){await nap(1500);continue}      // tela apagada não assume: travaria de novo
+        if(n===1&&!gone){const q=await scan([g,g+1,g+2],g,2000);if(q){adopt(q);break}}
+        const c=await claim(g+1);
+        if(dead||host){if(c.destroy)kill(c);break}
+        if(c==='taken'){const q=await scan([g+1],g+1,3500);if(q){adopt(q);break}if(n>2){g++;first=g+1}continue}
+        if(c==='fail'){onState('lost');await nap(2000);continue}
+        reign(c,g+1);
+      }
+    }finally{busy=false}
+  }
+  /* voltei e eu é que segurava a mesa: alguém assumiu? se não, retomo */
+  async function regain(){
+    if(busy||dead)return;busy=true;parked=true;onState('swap');const eu=host;
+    try{
+      for(let i=0;i<3&&!dead;i++){
+        if(document.hidden){parked=true;return}
+        const r=await scan([g+1,g+2,g+3,g+4].concat(g?[0]:[]),g+1,3000);if(dead)return;
+        if(r)return adopt(r);
+        if(i<2)await nap(1500);
+      }
+      if(dead)return;
+      if(peer&&!peer.destroyed&&peer.open&&!peer.disconnected&&peer.id===rid(g)){parked=false;ready=true;onState('ok');fire();cast();openDoor();return}
+      kill(peer);let n=g;
+      for(;;){const c=await claim(n);if(dead){if(c.destroy)kill(c);return}
+        if(c.destroy)return reign(c,n);
+        if(c==='taken'){n=g+1;const q=await scan([n],n,3000);if(q)return adopt(q);await nap(1500)}else{onState('error');await nap(2500)}}
+    }finally{busy=false}
+  }
+  async function start(){
+    if(host){
+      if(!opt.fresh&&(g||Object.keys(store).length)){onState('opening');const r=await scan([g+1,g+2].concat(g?[0]:[]),g+1,3000);if(dead)return;if(r)return adopt(r)}
+      if(!ready)onState('opening');
+      const c=await claim(g);if(dead){if(c.destroy)kill(c);return}
+      if(c==='taken')return onState('taken');
+      if(c==='fail'){onState('error');await nap(2500);return dead?0:start()}
+      return reign(c,g);
+    }
+    busy=true;
+    try{while(!dead&&!link){const r=await scan([...new Set([0,1,2,3,g,g+1])],0,7000);if(dead)return;if(r)return adopt(r);
+      seek++;onState(seek>10?'seeklong':'seeking');await nap(seek>10?4000:1500)}}finally{busy=false}
+  }
+  start();
   addEventListener('visibilitychange',()=>{
     if(dead)return;
-    if(document.hidden){hid=Date.now();return}
-    const away=hid?Date.now()-hid:0;hid=0;
-    if(!peer||peer.destroyed)return reboot();
-    // voltou de outro app: a ligação com o servidor de mesas pode ter morrido sem avisar. Refaz (o 'disconnected' religa com o mesmo código)
-    if(peer.disconnected){try{peer.reconnect()}catch(e){reboot()}}
-    else if(away>8000){try{peer.disconnect()}catch(e){}}
-    if(!host&&met&&!(link&&link.open))setTimeout(dial,1500);
+    if(document.hidden){hid=Date.now();const k=hid;
+      if(host&&!parked&&[...conns].some(c=>c.open)){conns.forEach(c=>{if(c.open)c.send({t:'bye'})});
+        setTimeout(()=>{if(!dead&&host&&hid===k&&document.hidden){parked=true;shut();kill(peer)}},4500)}
+      return}
+    const away=hid?Date.now()-hid:0,had=conns.size;hid=0;
+    if(host){
+      if(parked||(away>3300&&had))return regain();
+      conns.forEach(c=>{if(c.open)c.send({t:'back'})});
+      if(!peer||peer.destroyed)return regain();
+      if(peer.disconnected){try{peer.reconnect()}catch(e){regain()}}
+      else if(away>8000){try{peer.disconnect()}catch(e){}}   // a ligação com o servidor de encontros pode ter morrido sem avisar
+      return}
+    heard=Math.max(heard,Date.now()-6000);
+    if(link&&link.open)try{link.send({t:'ping',u:me()})}catch(e){}
+    if(met&&!busy&&!(link&&link.open))lost(false);
   });
-  addEventListener('online',()=>{if(dead)return;if(!peer||peer.destroyed)return reboot();if(peer.disconnected)try{peer.reconnect()}catch(e){reboot()}});
-  if(!host)setInterval(()=>{
-    if(dead||!link||!link.open)return;
-    if(Date.now()-heard>13000){try{link.close()}catch(e){}return}   // mesa muda há tempo demais: derruba e religa
-    try{link.send({t:'ping'})}catch(e){}
-  },5000);
+  addEventListener('online',()=>{if(dead)return;if(host&&!parked){if(peer&&peer.disconnected&&!peer.destroyed)try{peer.reconnect()}catch(e){}}else if(met&&!busy&&!(link&&link.open))lost(false)});
+  let tick=Date.now();
+  const beat=setInterval(()=>{
+    if(dead)return clearInterval(beat);
+    const salto=Date.now()-tick;tick=Date.now();
+    if(salto>8000&&!document.hidden){ /* o relógio pulou: a página ficou congelada sem avisar */
+      if(host&&!busy&&Object.keys(store).filter(k=>k.startsWith('golpe-jogadores/')).length>1)return void regain();
+      heard=Math.max(heard,Date.now()-6000)}
+    if(host){ /* fiquei sozinho com gente na mesa: pode ser que tenham seguido sem mim */
+      conns.forEach(c=>{if(c.at&&Date.now()-c.at>20000){conns.delete(c);try{c.close()}catch(e){}}});
+      if(parked||busy||document.hidden||conns.size||Object.keys(store).filter(k=>k.startsWith('golpe-jogadores/')).length<2){alone=0;return}
+      if(++alone%5===0){busy=true;scan([g+1,g+2].concat(g?[0]:[]),g+1,3000).then(r=>{busy=false;if(r&&!dead&&host&&!conns.size)adopt(r);else if(r)try{r.L.close()}catch(e){}})}
+      return}
+    if(!link||!link.open||document.hidden)return;
+    if(Date.now()-heard>9500)return lost(false);
+    try{link.send({t:'ping',u:me()})}catch(e){}
+  },3000);
   const write=m=>{
-    if(host){apply(m);fire();cast();return Promise.resolve()}
-    if(!(link&&link.open))return Promise.reject({code:'unavailable'});
-    apply(m);fire();link.send(m);
-    return new Promise((ok,no)=>{const w={m,ok,t:setTimeout(()=>{const i=waiting.indexOf(w);if(i>=0)waiting.splice(i,1);no({code:'unavailable'})},5000)};waiting.push(w)});
+    if(host&&!parked){if(velha(m))return Promise.reject({code:'stale'});apply(m);fire();cast();return Promise.resolve()}
+    if(!ready)return Promise.reject({code:'unavailable'});
+    apply(m);fire();if(link&&link.open)link.send(m);
+    /* sem ligação no momento, a jogada espera a mesa voltar */
+    return new Promise((ok,no)=>{const w={m,ok,no,t:setTimeout(()=>{const i=waiting.indexOf(w);if(i>=0)waiting.splice(i,1);no({code:'unavailable'})},link&&link.open?6000:30000)};waiting.push(w)});
   };
   return {doc:p=>({set:d=>write({op:'set',path:p,data:d}),delete:()=>write({op:'del',path:p}),onSnapshot:f=>sub(()=>{if(ready)f(snap(p))})}),
     collection:c=>({onSnapshot:f=>sub(()=>{if(ready)f({docs:Object.keys(store).filter(k=>k.startsWith(c+'/')).map(snap)})})}),
-    close(){dead=true;clearTimeout(bootT);try{peer.destroy()}catch(e){}}};
+    isHost:()=>host&&!parked,g:()=>g,
+    /* quem está ligado agora (só quem segura a mesa sabe) */
+    here:()=>{const s=new Set([me()]);conns.forEach(c=>{if(c.open&&c.who&&Date.now()-(c.at||0)<10000)s.add(c.who)});return s},
+    close(){dead=true;clearInterval(beat);shut();kill(peer)}};
 }
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
-const saveRoom=()=>ls.set('amem.sala',room?JSON.stringify({code:room.code,host:room.host}):'');
+const saveRoom=()=>ls.set('amem.sala',room?JSON.stringify({code:room.code,host:room.host,g:room.g||0}):'');
 function leaveRoom(){
   if(db&&db.close)db.close();inflight=0;lastG=null;
   db=null;gameRef=null;subbed=false;cfg=null;cfgSeen=false;lobby=[];reacts={};joined=false;sent=null;S=null;room=null;saveRoom();
@@ -1806,7 +1952,8 @@ function p2pState(st){
     else if(st==='opening')return;
     else{room.miss=(room.miss||0)+1;if(st!=='seeking'||room.miss>=2)return codeFail(room.code,st==='error'?_L('Problema na conexão. Confira a internet.'):_L('Essa mesa não existe. Confira o código.'));return}
   }
-  if(st==='ok'){room.tries=0;if(netNote||/^(A conexão|Conect|Ainda|Problema|Reabrindo)/.test($('lobbynote').textContent))note('');netNote=false;return render()}
+  if(st==='ok'){room.tries=0;if(netNote||/^(A conexão|Reconect|Conect|Ainda|Problema|Reabrindo)/.test($('lobbynote').textContent))note('');netNote=false;return render()}
+  if(st==='swap'){netNote=true;return note('Reconectando a mesa…')}
   if(st==='lost'){netNote=true;return note(_L('A conexão com a mesa caiu. Tentando de novo…'))}
   if(st==='seeking'){netNote=true;return note(_L('Procurando a mesa… Quem criou precisa estar com o jogo aberto na tela.'))}
   if(st==='seeklong'){netNote=true;return note(_L('Ainda não achei a mesa. Peça para quem criou abrir o jogo de novo e confira o código. Continuo tentando…'))}
@@ -1823,13 +1970,13 @@ function p2pState(st){
 }
 function note(t){$('lobbynote').textContent=t||'';$('gamenote').textContent=t||''}
 const denied=_L('Você está aqui só como leitor. Peça para quem criou a página te convidar como Editor.');
-function fail(e){note(e&&e.code==='invalid_argument'?denied:_L('Não consegui salvar agora. Tente de novo.'))}
+function fail(e){if(e&&e.code==='stale')return;note(e&&e.code==='invalid_argument'?denied:_L('Não consegui salvar agora. Tente de novo.'))}
 const myId=()=>{let id=ls.get('amem.g.id');if(!id){id='j'+Math.random().toString(36).slice(2,12);ls.set('amem.g.id',id)}return id};
 let netReady=Promise.resolve();
 async function connect(){
   await netReady;
   if(subbed||mode!=='online')return;
-  if(net==='p2p'&&!room)try{const r=JSON.parse(ls.get('amem.sala')||'null');if(r&&/^[A-Z]{4}$/.test(r.code))room={code:r.code,host:!!r.host}}catch(x){}
+  if(net==='p2p'&&!room)try{const r=JSON.parse(ls.get('amem.sala')||'null');if(r&&/^[A-Z]{4}$/.test(r.code))room={code:r.code,host:!!r.host,g:Number(r.g)||0}}catch(x){}
   render();
   if(net==='p2p'&&!room)return;
   note(_L('Conectando à mesa…'));
@@ -1838,7 +1985,7 @@ async function connect(){
   if(net==='p2p'){
     try{await loadPeer()}catch(e){clearTimeout(slow);note(_L('Não consegui carregar a conexão. Confira a internet.'));return}
     if(!room||subbed){clearTimeout(slow);return}
-    db=p2pDB(room.code,room.host,p2pState);
+    {const R=room;db=p2pDB(R.code,R.host,p2pState,{g:R.g||0,fresh:!!R.fresh,me:()=>String(uid||myId()).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,80),role:(h,n)=>{if(room===R){R.host=h;R.g=n;saveRoom()}}})}
   }
   else if(net==='lan'){db=lanDB()}
   else{
@@ -1988,8 +2135,8 @@ function save(N){
   });
 }
 /* Quem está com a vez de decidir junta as respostas dos outros e grava o estado. */
-function fold(){
-  if(mode!=='online'||!S||S.phase!=='play'||S.st==='over'||Engine.writer(S)!==uid)return;
+function fold(vez){
+  if(mode!=='online'||!S||S.phase!=='play'||S.st==='over'||(Engine.writer(S)!==uid&&vez!==true))return;
   let N=S,changed=false;
   for(const p of S.players){
     const d=reacts[p.id];
@@ -1999,6 +2146,20 @@ function fold(){
   }
   if(changed)save(N);
 }
+/* quem segura a mesa cuida de dois travamentos: respostas prontas esperando um celular minimizado, e dono da mesa sumido na hora de jogar de novo */
+let stuck='',stuckT=0,admT=0;
+setInterval(()=>{
+  if(mode!=='online'||net!=='p2p'||!db||!db.isHost||!db.isHost()||document.hidden){stuck='';admT=0;return}
+  const now=Date.now(),here=db.here();
+  if(S&&S.phase==='play'&&(S.st==='ract'||S.st==='rblock')&&Engine.writer(S)!==uid){
+    const got=S.players.filter(p=>reacts[p.id]&&reacts[p.id].gid===S.gid&&reacts[p.id].win===S.win&&!S.passed.includes(p.id)).map(p=>p.id),k=got.length?S.gid+S.win+got.join():'';
+    if(k!==stuck){stuck=k;stuckT=now}
+    else if(k&&now-stuckT>(here.has(Engine.writer(S))?7000:2500)){stuck='';fold(true)}
+  }else stuck='';
+  const jogando=S&&S.phase==='play'&&S.st!=='over';
+  if(jogando||!cfg||here.has(cfg.adm)||!lobby.some(p=>p.id===cfg.adm))admT=0;
+  else{if(!admT)admT=now;if(now-admT>(S?20000:60000)){admT=0;const q=lobby.find(p=>here.has(p.id));if(q)putCfg(q.id)}}
+},1200);
 
 /* ---------- jogadas ---------- */
 function play(x){
@@ -2284,12 +2445,11 @@ const Rad=(()=>{
       if(e.target.closest('.rdl'))return go(hi);close()})};
   const list=()=>{const tp=S.players[S.turn],must=tp.coins>=10,L=[];
     if(radCan())for(const k of Engine.actsOf(S)){const AD=Engine.A(S,k);L.push({k,n:AN(k),ic:acIcon(k),v:acVal(k),off:(must&&k!=='golpe')||Math.max(AD.cost||0,AD.min||0)>tp.coins})}
-    if(document.querySelector('#hand .card[data-flipc]'))L.push({k:'virar',n:_L('Virar carta'),ic:'<img class="aci" src="img/ui/ic-virar.png" alt="">',v:'',off:false});
     return L};
   const setHi=i=>{if(i===hi)return;hi=i;for(const b of el.querySelectorAll('[data-ri]'))b.classList.toggle('on',Number(b.dataset.ri)===i);
     const l=el.querySelector('.rdl');if(i<0){l.hidden=true;return}if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}const it=items[i];l.hidden=false;l.innerHTML='<b>'+esc(it.n)+'</b>'+it.v;l.classList.toggle('off',it.off);Snd.play('tap')};
   const go=i=>{const it=items[i];if(!it)return;if(it.off){const b=el.querySelector('[data-ri="'+i+'"]');b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
-    close(true);Snd.play('tap');if(it.k==='virar'){for(const cd of document.querySelectorAll('#hand .card[data-flipc]'))cd.classList.toggle('turned');Snd.play('card');return}doAct(it.k)};
+    close(true);Snd.play('tap');doAct(it.k)};
   let ct=0;const close=now=>{if(!open)return;open=false;hold=false;hi=-1;clearTimeout(ct);if(now===true){el.hidden=true;el.innerHTML='';return}el.classList.add('bye');ct=setTimeout(()=>{el.hidden=true;el.innerHTML='';el.classList.remove('bye')},150)};
   const show=btn=>{mk();items=list();if(!items.length)return;const r=btn.getBoundingClientRect();c={x:r.left+r.width/2,y:r.top+r.height/2};
     clearTimeout(ct);el.classList.remove('bye');const n=items.length,W=innerWidth,R=Math.max(118,Math.min(170,W/2-40,c.y-150)),span=Math.min(Math.PI*1.3,Math.max(Math.PI*.55,72*(n-1)/R)),a0=Math.PI/2+span/2;
@@ -2347,7 +2507,7 @@ function renderPriv(){
 }
 
 /* ---------- versão nova no ar: encerra a partida e recarrega todo mundo, para ninguém ficar preso entre duas versões ---------- */
-const BUILD='20261231-1507-f0c370';let updating=false;
+const BUILD='20261231-1529-be8b20';let updating=false;
 function checkUpdate(){
   if(updating||typeof fetch!=='function'||!/^https?:$/.test(location.protocol))return;
   fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
