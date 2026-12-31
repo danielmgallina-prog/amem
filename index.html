@@ -241,7 +241,7 @@ button.card.sel::after{content:"fica"}
 <div class="ov" id="intro" hidden><div id="introin"></div></div>
 <div id="spec" hidden role="status" aria-label="Você está assistindo"><span data-ic="eye"></span><b id="specn" hidden></b></div>
 <div class="ov" id="ajustes" hidden><div class="in" id="ajin"></div></div>
-<div class="ov" id="upd" hidden><div class="in"><div class="uq" aria-hidden="true">?</div><div class="urow"><i class="uc" style="--n:0"><b class="ub"></b><img src="img/crente-duque.webp" alt=""></i><i class="uc" style="--n:1"><b class="ub"></b><img src="img/crente-capitao.webp" alt=""></i><i class="uc" style="--n:2"><b class="ub"></b><img src="img/crente-condessa.webp" alt=""></i></div><h1>Tem novidade!</h1><p class="mu">Atualizando o jogo. A partida foi encerrada para todo mundo continuar na mesma versão.</p><div class="ubar"><i></i></div></div></div>
+<div class="ov" id="upd" hidden><div class="in"><div class="logo ulg" aria-hidden="true"><span style="--n:0">A</span><span style="--n:1">m</span><span style="--n:2">é</span><span style="--n:3">m</span><span style="--n:4">?</span></div><h1>Tem novidade!</h1></div></div>
 <div class="ov" id="moment" hidden><div class="m" id="momentin"></div></div>
 
 <!-- ===== Pele: bloco de cor chapada, painéis pretos, tipo gordinho, botões e cartas com cara de adesivo ===== -->
@@ -557,6 +557,11 @@ main>div>section.hm:not(#game),main>section.hm{background:none;box-shadow:none;p
 .hn{width:56px;height:56px;min-height:0;padding:0;border:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff}.hn.on{color:var(--ac)}.hn:disabled{opacity:.3}
 .hn i{width:6px;height:6px;border-radius:3px;background:transparent}.hn.on i{background:var(--ac)}
 #brand.lg2{font-size:28px;color:var(--ac);rotate:-4deg;-webkit-text-stroke:5px #121212;paint-order:stroke fill;text-shadow:2px 4px 0 #121212;padding-left:6px}
+#upd .in{gap:26px}#upd h1{margin:0;font-size:26px}
+.ulg{font-size:min(24vw,112px);font-family:var(--disp);font-weight:700;letter-spacing:.3px}.ulg span{animation:ulj 1.5s calc(var(--n)*.12s) cubic-bezier(.3,0,.3,1) infinite both}
+@keyframes ulj{0%,40%,100%{transform:translateY(0) scale(1)}18%{transform:translateY(-30px) scale(1.08,.94)}30%{transform:translateY(4px) scale(.96,1.05)}}
+.ulg span:last-child{animation:ulq 1.5s .48s cubic-bezier(.3,0,.3,1) infinite both}
+@keyframes ulq{0%,45%,100%{transform:translateY(0) rotate(0)}22%{transform:translateY(-34px) rotate(180deg)}40%{transform:translateY(0) rotate(360deg)}}
 .lgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lgs button{padding:12px 6px;font-size:15px}.lgs button.on{background:var(--ac);color:#111}
 </style>
 
@@ -1902,7 +1907,7 @@ function renderPriv(){
 }
 
 /* ---------- versão nova no ar: encerra a partida e recarrega todo mundo, para ninguém ficar preso entre duas versões ---------- */
-const BUILD='20261231-0735-9dbb19';let updating=false;
+const BUILD='20261231-0737-8ac4de';let updating=false;
 function checkUpdate(){
   if(updating||typeof fetch!=='function'||!/^https?:$/.test(location.protocol))return;
   fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
