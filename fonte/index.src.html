@@ -722,6 +722,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;pointer
 .fmb .pri{height:68px;font-size:22px;border-radius:24px}.fmb .fmv{height:52px;border-radius:18px;background:#4a1cc2;color:#fff;box-shadow:none;border:0;font-size:15px}
 #game.fim{padding-bottom:170px}
 img.cv,.erab img{object-fit:contain!important;background:none!important;border-radius:0!important}
+.acts.ab .aci{width:23px;height:23px}.acts.ab .an{font-size:12.5px;letter-spacing:-.1px}
 </style>
 
 <script id="engine">
@@ -743,14 +744,14 @@ const TH={
 const ERA_SET={genesis:{d:'duque',e:'embaixador'},exodo:{d:'duque',e:'inquisidor'},reis:{d:'burgues',e:'benfeitor'},exilio:{d:'burocrata',e:'bufao'},atos:{d:'especulador',e:'socialista'}};
 const ERA_TH={
   genesis:{ed:'Gênesis',coin:['ovelha','ovelhas'],roles:{duque:'José',assassino:'Caim',capitao:'Jacó',embaixador:'Rebeca',condessa:'Noé'},racts:{},
-    acts:{renda:'Pastoreio',ajuda:'Colheita',imposto:'Celeiro',extorquir:'Bênção roubada',assassinar:'Emboscada',trocar:'Disfarce',examinar:'Espiar',golpe:'Dilúvio'}},
+    acts:{renda:'Pastoreio',ajuda:'Colheita',imposto:'Celeiro',extorquir:'Engano',assassinar:'Emboscada',trocar:'Disfarce',examinar:'Espiar',golpe:'Dilúvio'}},
   exodo:{ed:'Êxodo',coin:['tijolo','tijolos'],roles:{duque:'Faraó',assassino:'Soldado',capitao:'Capataz',inquisidor:'Espião',condessa:'Moisés'},racts:{inquisidor:'Troca'},
-    acts:{renda:'Trabalho',ajuda:'Maná',imposto:'Tributo',extorquir:'Cota de tijolos',assassinar:'Perseguição',trocar:'Troca',examinar:'Espiar a terra',golpe:'Praga'}},
+    acts:{renda:'Trabalho',ajuda:'Maná',imposto:'Tributo',extorquir:'Tijolos',assassinar:'Perseguição',trocar:'Troca',examinar:'Espiar',golpe:'Praga'}},
   reis:{ed:'Reis',coin:['siclo','siclos'],roles:{burgues:'Salomão',assassino:'Joabe',capitao:'Jezabel',benfeitor:'Profeta Natã',condessa:'Abigail'},racts:{burgues:'Riquezas',benfeitor:'Justiça'},
-    acts:{renda:'Salário',ajuda:'Presente',imposto:'Imposto',extorquir:'Vinha de Nabote',assassinar:'Espada',trocar:'Troca',examinar:'Espiar',golpe:'Funda'}},
-  exilio:{ed:'Exílio',coin:['dárico','dáricos'],roles:{burocrata:'Daniel',assassino:'Hamã',capitao:'Nabucodonosor',bufao:'Mardoqueu',condessa:'Ester'},racts:{burocrata:'Administração',bufao:'Reviravolta'},
-    acts:{renda:'Ração',ajuda:'Favor do rei',imposto:'Imposto',extorquir:'Saque',assassinar:'Decreto',trocar:'Troca',examinar:'Espiar',golpe:'Cova dos leões'}},
-  atos:{ed:'Atos',coin:['denário','denários'],roles:{especulador:'Ananias',assassino:'Saulo',capitao:'Simão, o Mago',socialista:'Barnabé',condessa:'Gamaliel'},racts:{especulador:'Oferta em dobro',socialista:'Tudo em comum'},
+    acts:{renda:'Salário',ajuda:'Presente',imposto:'Imposto',extorquir:'Vinha',assassinar:'Espada',trocar:'Troca',examinar:'Espiar',golpe:'Funda'}},
+  exilio:{ed:'Exílio',coin:['dárico','dáricos'],roles:{burocrata:'Daniel',assassino:'Hamã',capitao:'Nabucodonosor',bufao:'Mardoqueu',condessa:'Ester'},racts:{burocrata:'Gestão',bufao:'Virada'},
+    acts:{renda:'Ração',ajuda:'Favor',imposto:'Imposto',extorquir:'Saque',assassinar:'Decreto',trocar:'Troca',examinar:'Espiar',golpe:'Cova'}},
+  atos:{ed:'Atos',coin:['denário','denários'],roles:{especulador:'Ananias',assassino:'Saulo',capitao:'Simão, o Mago',socialista:'Barnabé',condessa:'Gamaliel'},racts:{especulador:'Dobro',socialista:'Partilha'},
     acts:{renda:'Trabalho',ajuda:'Coleta',imposto:'Imposto',extorquir:'Truque',assassinar:'Perseguição',trocar:'Troca',examinar:'Espiar',golpe:'Naufrágio'}}
 };
 for(const k in ERA_TH){const e=ERA_TH[k],c=TH.crente;TH[k]={title:c.title,ed:e.ed,coin:c.coin,roles:Object.assign({},c.roles,e.roles),racts:Object.assign({},c.racts,e.racts),acts:Object.assign({},c.acts,e.acts)}}
@@ -1249,19 +1250,19 @@ const TX={
 /* Texto das eras: herda o da era de hoje e troca o que é próprio. */
 const ERA_TX={
  genesis:{sub:'No princípio já tinha blefe. Duas cartas na mão, e quem ficar por último vence.',lose:'carta',
-  info:{duque:'Enche os celeiros: +3 talentos. Bloqueia colheita.',assassino:'Paga 3 e arma uma emboscada: tira uma carta de alguém.',capitao:'Toma a bênção: pega 2 talentos de alguém. Bloqueia bênção roubada.',embaixador:'Arma o disfarce: troca cartas com o baralho. Bloqueia bênção roubada.',condessa:'Abre a arca e bloqueia a emboscada.'},rverb:{},
+  info:{duque:'Enche os celeiros: +3 talentos. Bloqueia colheita.',assassino:'Paga 3 e arma uma emboscada: tira uma carta de alguém.',capitao:'Toma a bênção: pega 2 talentos de alguém. Bloqueia engano.',embaixador:'Arma o disfarce: troca cartas com o baralho. Bloqueia engano.',condessa:'Abre a arca e bloqueia a emboscada.'},rverb:{},
   verb:{renda:'pastorear',ajuda:'fazer a colheita',imposto:'encher os celeiros',extorquir:'tomar a bênção de',assassinar:'armar emboscada contra',trocar:'armar um disfarce',examinar:'espiar',golpe:'mandar o dilúvio sobre'}},
  exodo:{sub:'Do Egito ao deserto, cada um por si. Duas cartas na mão, e quem ficar por último vence.',lose:'carta',
-  info:{duque:'Cobra tributo: +3 talentos. Bloqueia maná.',assassino:'Paga 3 e sai em perseguição: tira uma carta de alguém.',capitao:'Cobra a cota: pega 2 talentos de alguém. Bloqueia cota de tijolos.',inquisidor:'Troca 1 carta com o baralho, ou espia uma carta de alguém e pode mandar trocar. Bloqueia cota de tijolos.',condessa:'Abre o mar e bloqueia a perseguição.'},rverb:{inquisidor:'trocar uma carta'},
+  info:{duque:'Cobra tributo: +3 talentos. Bloqueia maná.',assassino:'Paga 3 e sai em perseguição: tira uma carta de alguém.',capitao:'Cobra a cota: pega 2 talentos de alguém. Bloqueia tijolos.',inquisidor:'Troca 1 carta com o baralho, ou espia uma carta de alguém e pode mandar trocar. Bloqueia tijolos.',condessa:'Abre o mar e bloqueia a perseguição.'},rverb:{inquisidor:'trocar uma carta'},
   verb:{renda:'trabalhar',ajuda:'recolher maná',imposto:'cobrar tributo',extorquir:'cobrar a cota de',assassinar:'perseguir',trocar:'trocar cartas',examinar:'espiar',golpe:'mandar uma praga em'}},
  reis:{sub:'Trono, vinha e espada. Duas cartas na mão, e quem ficar por último vence.',lose:'carta',
-  info:{burgues:'Recebe riquezas: +4 talentos, mas quem disser que também é Salomão leva 1 dos seus. Bloqueia presente.',assassino:'Paga 3 e puxa a espada: tira uma carta de alguém.',capitao:'Toma a vinha: pega 2 talentos de alguém. Bloqueia a vinha de Nabote.',benfeitor:'Faz justiça: tira 3 talentos de quem tem mais e dá a quem tem menos. Bloqueia a vinha de Nabote.',condessa:'Apazigua e bloqueia a espada.'},rverb:{burgues:'receber riquezas',benfeitor:'fazer justiça'},
+  info:{burgues:'Recebe riquezas: +4 talentos, mas quem disser que também é Salomão leva 1 dos seus. Bloqueia presente.',assassino:'Paga 3 e puxa a espada: tira uma carta de alguém.',capitao:'Toma a vinha: pega 2 talentos de alguém. Bloqueia vinha.',benfeitor:'Faz justiça: tira 3 talentos de quem tem mais e dá a quem tem menos. Bloqueia vinha.',condessa:'Apazigua e bloqueia a espada.'},rverb:{burgues:'receber riquezas',benfeitor:'fazer justiça'},
   verb:{renda:'receber salário',ajuda:'pedir presente',imposto:'cobrar imposto',extorquir:'tomar a vinha de',assassinar:'puxar a espada contra',trocar:'trocar cartas',examinar:'espiar',golpe:'acertar a funda em'}},
  exilio:{sub:'Na corte de reis estrangeiros, quem engana melhor sobrevive. Duas cartas na mão, e quem ficar por último vence.',lose:'carta',
-  info:{burocrata:'Administra 3 talentos, fica com 2 e dá 1 a alguém. Bloqueia favor do rei.',assassino:'Paga 3 e sela um decreto: tira uma carta de alguém.',capitao:'Saqueia: pega 2 talentos de alguém. Bloqueia saque.',bufao:'Pega 1 carta do baralho e 1 de alguém, fica com as que quiser e devolve as outras. Bloqueia saque e outro Mardoqueu.',condessa:'Intercede junto ao rei e bloqueia o decreto.'},rverb:{burocrata:'administrar e dar 1 talento a',bufao:'virar o jogo com'},
+  info:{burocrata:'Administra 3 talentos, fica com 2 e dá 1 a alguém. Bloqueia favor.',assassino:'Paga 3 e sela um decreto: tira uma carta de alguém.',capitao:'Saqueia: pega 2 talentos de alguém. Bloqueia saque.',bufao:'Pega 1 carta do baralho e 1 de alguém, fica com as que quiser e devolve as outras. Bloqueia saque e outro Mardoqueu.',condessa:'Intercede junto ao rei e bloqueia o decreto.'},rverb:{burocrata:'administrar e dar 1 talento a',bufao:'virar o jogo com'},
   verb:{renda:'receber ração',ajuda:'pedir favor do rei',imposto:'cobrar imposto',extorquir:'saquear',assassinar:'selar decreto contra',trocar:'trocar cartas',examinar:'espiar',golpe:'jogar na cova dos leões'}},
  atos:{sub:'A igreja começou, e o blefe também. Duas cartas na mão, e quem ficar por último vence.',lose:'carta',
-  info:{especulador:'Promete em dobro: dobra seus talentos (até +5). Se for blefe, quem contestou leva tudo. Bloqueia coleta.',assassino:'Paga 3 e persegue: tira uma carta de alguém.',capitao:'Faz um truque: pega 2 talentos de alguém. Bloqueia truque.',socialista:'Tudo em comum: pega 1 carta de cada um, fica com as que quiser e devolve uma para cada. Bloqueia truque.',condessa:'Aconselha o conselho e bloqueia a perseguição.'},rverb:{especulador:'prometer em dobro',socialista:'pôr tudo em comum'},
+  info:{especulador:'Promete em dobro: dobra seus talentos (até +5). Se for blefe, quem contestou leva tudo. Bloqueia coleta.',assassino:'Paga 3 e persegue: tira uma carta de alguém.',capitao:'Faz um truque: pega 2 talentos de alguém. Bloqueia truque.',socialista:'Partilha: pega 1 carta de cada um, fica com as que quiser e devolve uma para cada. Bloqueia truque.',condessa:'Aconselha o conselho e bloqueia a perseguição.'},rverb:{especulador:'prometer em dobro',socialista:'pôr tudo em comum'},
   verb:{renda:'trabalhar',ajuda:'pedir coleta',imposto:'cobrar imposto',extorquir:'fazer um truque em',assassinar:'perseguir',trocar:'trocar cartas',examinar:'espiar',golpe:'causar naufrágio a'}}
 };
 for(const k in ERA_TX){const e=ERA_TX[k],c=TX.crente;TX[k]={sub:e.sub,lose:e.lose,info:Object.assign({},c.info,e.info),rverb:Object.assign({},c.rverb,e.rverb),act:c.act,verb:Object.assign({},c.verb,e.verb)}}
@@ -1309,7 +1310,7 @@ const PRESETS=[['classico','Clássico',['duque'],['embaixador']],['reforma','Ref
 const sameSet=(a,b)=>a.length===b.length&&a.every(r=>b.includes(r));
 const XSVG='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>';
 const CHEV='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;flex:none;color:var(--mu)"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const COVER=t=>'img/ui/capa-'+(t==='crente'?'hoje':t)+'.webp';
+const COVER=t=>'img/ui/era-'+(t==='crente'?'hoje':t)+'.webp';
 const SEGS=[['online','Multiplayer','modo-multi'],['local','Um celular','modo-umcel'],['treino','Treino','modo-treino']];
 const segHTML=m=>SEGS.map(x=>'<button data-go="'+x[0]+'" aria-pressed="'+(x[0]===m)+'"><img src="img/ui/'+x[2]+'.png" alt=""><span>'+x[1]+'</span></button>').join('');
 let vitSeen='';let popKind='',joinMode=false,editName=false,autoJ='';
