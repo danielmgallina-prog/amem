@@ -1,5 +1,8 @@
 # (chave em português, inglês, espanhol, francês). Chave terminada em ~ casa pelo começo do texto.
 ROWS = [
+('Como você se chama?', 'What is your name?', '¿Cómo te llamas?', 'Comment tu t’appelles ?'),
+('Continuar', 'Continue', 'Continuar', 'Continuer'),
+('Trocar nome', 'Change name', 'Cambiar nombre', 'Changer de nom'),
 ('Abrir mesa', 'Open table', 'Abrir mesa', 'Ouvrir la table'),
 ('Entrar com código', 'Join with code', 'Entrar con código', 'Entrer avec un code'),
 ('Era da mesa', 'Table era', 'Era de la mesa', 'Ère de la table'),
