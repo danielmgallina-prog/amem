@@ -1,5 +1,10 @@
 # (chave em português, inglês, espanhol, francês). Chave terminada em ~ casa pelo começo do texto.
 ROWS = [
+('Sair da mesa', 'Leave table', 'Salir de la mesa', 'Quitter la table'),
+('Esperando mais gente', 'Waiting for more players', 'Esperando más gente', "En attente d'autres joueurs"),
+('Esperando ', 'Waiting for ', 'Esperando a ', 'En attente de '),
+('Esperando o dono', 'Waiting for the host', 'Esperando al dueño', "En attente de l'hôte"),
+('Máximo de 6 jogadores', 'Maximum of 6 players', 'Máximo de 6 jugadores', 'Maximum 6 joueurs'),
 ('Procurando a mesa…', 'Looking for the table…', 'Buscando la mesa…', 'Recherche de la table…'),
 ('Essa mesa não existe. Confira o código.', 'That table does not exist. Check the code.', 'Esa mesa no existe. Revisa el código.', "Cette table n'existe pas. Vérifie le code."),
 ('Jogadores', 'Players', 'Jugadores', 'Joueurs'),

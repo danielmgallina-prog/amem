@@ -132,10 +132,10 @@ input{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--l
     <div class="box">
       <div class="row" id="namerow"><input id="myname" maxlength="14" placeholder="Seu nome" autocomplete="off"><button class="pri" id="join">Entrar</button></div>
     </div>
-    <h2>Na mesa <span class="mu" id="count"></span></h2>
-    <ul class="list" id="lobbylist"></ul>
-    <button class="pri wide" id="start" disabled>Começar partida</button>
-    <p class="mu" id="starthint"></p>
+    <div class="slp"><p class="slt">Na mesa <span id="count"></span></p><ul class="list" id="lobbylist"></ul></div>
+    <p class="slc" id="salacap"></p>
+    <div class="slb"><button class="pri wide" id="start" disabled>Começar partida</button><button class="wide" id="leaveroom">Sair da mesa</button></div>
+    <p class="mu" id="starthint" hidden></p>
   </div>
 </section>
 
@@ -574,9 +574,9 @@ button:active:not(:disabled){transform:scale(.94)}
 button.pri:active:not(:disabled),.jb:active:not(:disabled),.jg:active:not(:disabled),.seg3 button:active,.cm #mkroom:active,.cm #startlocal:active,.cm #starttreino:active{transform:translateY(5px) scale(.985);box-shadow:0 1px 0 #121212}
 .boing{animation:boing .38s cubic-bezier(.3,1.5,.5,1)}
 @keyframes boing{0%{transform:scale(.94)}45%{transform:scale(1.06)}75%{transform:scale(.985)}100%{transform:scale(1)}}
-.seg3 button[aria-pressed=true],.erab.on,.gcfg .slots.dk .chip.on .pt{animation:popin .3s cubic-bezier(.3,1.6,.5,1)}
+.pop,.gcfg .slots.dk .chip.pop .pt{animation:popin .3s cubic-bezier(.3,1.6,.5,1)}
 @keyframes popin{0%{transform:scale(.86)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
-.gcfg .slots.dk .chip.on::after{animation:popin .32s .05s cubic-bezier(.3,1.8,.5,1) both}
+.gcfg .slots.dk .chip.pop.on::after{animation:popin .32s .05s cubic-bezier(.3,1.8,.5,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 .hp{animation:rise .45s cubic-bezier(.22,1,.36,1) both}
 .hpf .pt{animation:cardin .55s cubic-bezier(.3,1.5,.5,1) both,bob 3.2s ease-in-out .6s infinite}
@@ -589,6 +589,16 @@ button.pri:active:not(:disabled),.jb:active:not(:disabled),.jg:active:not(:disab
 .cbs i{transition:transform .14s cubic-bezier(.3,1.8,.5,1),background-color .12s}.cbs i.f{animation:popin .22s cubic-bezier(.3,1.8,.5,1)}
 .hn.on svg{animation:bob 2.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.hpf .pt,.hp .jg,.hn.on svg{animation:none}}
+.sala #share,.sala .slp{background:var(--sf);border-radius:24px;box-shadow:0 6px 0 #00000038;padding:16px;margin:0 0 12px}
+.slk{margin:0;text-align:center;color:var(--mu);font-size:14px;font-weight:600}.sala .addr.code{font-size:64px;letter-spacing:6px;margin:8px 0 14px;color:var(--ac)}
+.slinv{min-height:54px;border-radius:18px;border:0;background:var(--sf2);color:#fff;font-size:17px;font-weight:700;box-shadow:none}
+.slt{margin:0 0 4px;color:var(--mu);font-size:14px;font-weight:600}.sala .list{margin:0}.sala .list li{border:0;padding:7px 0;gap:12px}.sala .list .av{width:40px;height:40px;font-size:17px}.sala .list .nm{font-size:18px;font-weight:700}
+.crw{width:30px;height:30px;display:block;flex:none}.sala .x{background:var(--sf2);border:0;border-radius:14px;min-width:36px;color:#fff;box-shadow:none}
+.slc{margin:4px 0 0;text-align:center;color:#fff;opacity:.85;font-size:14px;font-weight:600}
+.slb{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;display:grid;gap:12px;z-index:6}
+.slb #start{min-height:66px;border-radius:24px;font-size:22px;box-shadow:0 7px 0 #121212}.slb #start:disabled{opacity:1;background:#4a1cc2;color:#fff;box-shadow:0 7px 0 #3f17a8}
+.slb #leaveroom{min-height:52px;border-radius:20px;border:0;background:#4a1cc2;color:#fff;font-size:16px;font-weight:700;box-shadow:none}
+.sala{padding-bottom:170px!important}.sala>.box:not(#share){background:var(--sf)}
 </style>
 
 <script id="engine">
@@ -1290,7 +1300,7 @@ const Mus=(()=>{
 })();
 
 /* ---------- telas ---------- */
-function show(id){for(const s of ['home','lobby','setup','treino','game'])$(s).hidden=s!==id;const g=gameCfgHTML();if(id==='setup')setHTML($('gcfg1'),g);if(id==='lobby')setHTML($('gcfg2'),g);if(id==='treino')setHTML($('gcfg3'),g);{const n=!!ls.get('amem.g.name');$('entrar').hidden=n;$('homep').hidden=!n;$('hnav').hidden=!n;$('home').querySelector('.splash').hidden=n;$('home').classList.toggle('hm',n)}$('setup').classList.add('cm');$('treino').classList.add('cm');$('lobby').classList.toggle('cm',mode==='online'&&!room&&!joinMode);for(const e of document.querySelectorAll('[data-seg]'))setHTML(e,segHTML(e.dataset.seg));if(popKind&&(cfgLock()||(popKind==='deck'&&ERA_SET[theme])))popKind='';$('popov').hidden=!popKind;if(popKind)setHTML($('popin'),popHTML());if(id!=='game')$('spec').hidden=true}
+function show(id){for(const s of ['home','lobby','setup','treino','game'])$(s).hidden=s!==id;const g=gameCfgHTML();if(id==='setup')setHTML($('gcfg1'),g);if(id==='lobby')setHTML($('gcfg2'),g);if(id==='treino')setHTML($('gcfg3'),g);{const n=!!ls.get('amem.g.name');$('entrar').hidden=n;$('homep').hidden=!n;$('hnav').hidden=!n;$('home').querySelector('.splash').hidden=n;$('home').classList.toggle('hm',n)}$('setup').classList.add('cm');$('treino').classList.add('cm');for(const e of document.querySelectorAll('[data-seg]'))setHTML(e,segHTML(e.dataset.seg));if(popKind&&(cfgLock()||(popKind==='deck'&&ERA_SET[theme])))popKind='';$('popov').hidden=!popKind;if(popKind)setHTML($('popin'),popHTML());if(id!=='game')$('spec').hidden=true}
 const ORDER={nome:0,home:0,setup:1,online:1,local:1,treino:1,game:2};
 let lastScreen='';
 function render(){
@@ -1603,16 +1613,16 @@ function renderLobby(){
     const msg=$('lobbynote').textContent;joinMode=false;mode=null;ls.set('amem.modo','');note('');
     if(msg)setTimeout(()=>{openJogar('code');const cn=$('codenote');if(cn)cn.textContent=msg},50);
     return render()}
-  $('namerow').parentNode.hidden=joined||(!!room&&autoJ===room.code&&!lobby.length);const pre=p2p&&!room;$('lobbybody').hidden=pre;$('lobbyh').textContent=pre?(joinMode?'Entrar com código':'Criar mesa'):'Sala de espera';$('lobby').querySelector('[data-seg]').hidden=!pre||joinMode;$('gcfg2').hidden=pre&&joinMode;$('mkroom').hidden=!pre||joinMode;$('share').hidden=pre&&!joinMode;
+  $('namerow').parentNode.hidden=joined||(!!room&&autoJ===room.code&&!lobby.length);const pre=p2p&&!room;$('lobbybody').hidden=pre;$('lobbyh').textContent=pre?(joinMode?'Entrar com código':'Criar mesa'):'Sala de espera';$('lobby').querySelector('[data-seg]').hidden=!pre||joinMode;$('gcfg2').hidden=!pre||joinMode;$('lobby').classList.add('cm');$('lobby').classList.toggle('sala',!pre);$('mkroom').hidden=!pre||joinMode;$('share').hidden=pre&&!joinMode;
   setHTML($('share'),p2p?(room
-      ?'<p class="mu">Código da mesa</p><p class="addr code">'+esc(room.code)+'</p><div class="row"><button class="wide pri" id="invite">Convidar</button><button id="leaveroom">Sair</button></div>'+(room.host?'<p class="mu" style="margin-top:10px">Deixe o jogo aberto na tela até todo mundo entrar.</p>':'')
+      ?'<p class="slk">Código da mesa</p><p class="addr code">'+esc(room.code)+'</p><button class="wide slinv" id="invite">Convidar</button>'
       :'<div class="row"><input id="code" maxlength="4" placeholder="Código" autocapitalize="characters" autocomplete="off"><button class="pri" id="joinroom">Entrar</button></div>')
     :net==='lan'?'<p class="mu">No mesmo Wi‑Fi, abram:</p><p class="addr">'+esc(location.host)+'</p>'
     :'<p class="mu">Aqui cada um precisa de conta Claude e convite como <b>Editor</b>. Os detalhes estão em Regras.</p>');
-  $('count').textContent=lobby.length?'('+lobby.length+')':'';
-  setHTML($('lobbylist'),lobby.length?lobby.map((p,i)=>'<li><span class="av" style="background:'+HUES[i%6]+'">'+esc(p.name[0].toUpperCase())+'</span><span class="nm">'+esc(p.name)+(p.id===uid?' <span class="tag">você</span>':'')+(cfg&&cfg.adm===p.id?' <span class="tag adm">'+ic('crown')+'dono</span>':'')+'</span>'+(isAdm()||p.id===uid?'<button class="x" data-kick="'+esc(p.id)+'" aria-label="Tirar '+esc(p.name)+' da mesa">×</button>':'')+'</li>').join(''):'<li class="mu">Ninguém entrou ainda.</li>');
+  $('count').textContent='· '+lobby.length+' de 6';{const G=Engine.setOf({set:gset}),pk=PRESETS.find(p=>sameSet(G.ds,p[2])&&sameSet(G.es,p[3]));$('salacap').textContent='Era: '+TH[theme].ed+(ERA_SET[theme]?'':' · '+(pk?pk[1]:'Personalizado'))}
+  setHTML($('lobbylist'),lobby.length?lobby.map((p,i)=>'<li><span class="av" style="background:'+HUES[i%6]+'">'+esc(p.name[0].toUpperCase())+'</span><span class="nm">'+esc(p.name)+(p.id===uid?' <span class="tag">você</span>':'')+'</span>'+(cfg&&cfg.adm===p.id?'<img class="crw" src="img/ui/coroa.png" alt="Dono da mesa">':'')+(isAdm()&&p.id!==uid?'<button class="x" data-kick="'+esc(p.id)+'" aria-label="Tirar '+esc(p.name)+' da mesa">×</button>':'')+'</li>').join(''):'<li class="mu">Ninguém entrou ainda.</li>');
   $('join').textContent=joined?'Mudar nome':'Entrar';
-  const n=lobby.length;$('start').disabled=!(db&&joined&&n>=2&&n<=6&&isAdm());
+  const n=lobby.length;$('start').disabled=!(db&&joined&&n>=2&&n<=6&&isAdm());$('start').textContent=n>6?'Máximo de 6 jogadores':n<2?'Esperando mais gente':!isAdm()?(admName()?'Esperando '+admName():'Esperando o dono'):'Começar partida';
   $('starthint').textContent=(n>6?'Tem gente demais: o máximo é 6. Tire alguém no ×.':!joined?'Entre na mesa para poder começar.':n<2?'Precisa de 2 a 6 jogadores.':!isAdm()?(admName()?'Só '+admName()+' pode começar a partida.':'Aguardando quem criou a mesa.'):'');
 }
 /* ---------- treino: você contra os robôs ---------- */
@@ -1980,6 +1990,7 @@ document.addEventListener('click',e=>{
   if(d.install){if(installEvt){const ev=installEvt;installEvt=null;try{ev.prompt()}catch(e){}renderCfg()}return}
   if(d.cfgclose){Snd.play('tap');$('ajustes').hidden=true;return}
   if(d.tab){tab=d.tab==='regras'&&tab==='regras'?'jogo':d.tab;Snd.play('tap');return render()}
+  if(d.slot||d.theme)setTimeout(()=>{const q=d.slot?'#popin [data-role="'+d.role+'"]':'#popin [data-theme="'+d.theme+'"]',el=document.querySelector(q);if(el){el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),400)}},0);
   if(d.pop){Snd.play('tap');popKind=d.pop;return render()}
   if(d.popclose){Snd.play('tap');popKind='';return render()}
   if((d.preset||d.slot||d.theme)&&cfgLock())return;
