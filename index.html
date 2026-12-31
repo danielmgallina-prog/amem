@@ -851,7 +851,7 @@ const actsOf=S=>{const s=setOf(S),e=S&&S.era;let L=['renda','ajuda'].concat(s.ds
 /* ---- regras próprias de cada era (a era de hoje não tem nenhuma: é o jogo base) ---- */
 const GOAL=8,CAP=8,KR=4,CEL=9,HON=4,DAR=10,LOTE=3,honMeta=S=>HON+(S&&S.players.length>=5?1:0),DECS=['renda2','semajuda','golpe5','sembloq','blefe2','semroubo'];
 const decreeOf=(S,rd)=>{let h=0;const t=S.gid+':'+rd;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return DECS[h%DECS.length]};
-const golpeCost=S=>{const e=S&&S.era;return !e?7:e.k==='exodo'?Math.max(4,7-e.pragas):e.k==='exilio'&&e.dec==='golpe5'?5:7};
+const golpeCost=S=>{const e=S&&S.era;return !e?(S&&S.theme==='crente'?10:7):e.k==='exodo'?Math.max(4,7-e.pragas):e.k==='exilio'&&e.dec==='golpe5'?5:7};
 const rendaVal=S=>{const e=S&&S.era;return !e?1:e.k==='genesis'?(e.ph==='fartura'?2:0):e.k==='exilio'&&e.dec==='renda2'?2:1};
 const bonus=S=>S&&S.era&&S.era.k==='genesis'&&S.era.ph==='fartura'?1:0;
 function eraInit(S){const k=ERA_SET[S.theme]?S.theme:null;if(!k)return;const e={k,rd:1,seat0:S.turn,vs:null};
@@ -1191,7 +1191,7 @@ function ctx(S,pid,lvl,mem,rnd){
     if(lvl>=2&&mem){const n=(mem.claims[id]||{})[r]||0,cg=mem.caught[id]||0;v=v+(1-v)*Math.min(.55,.22*n);v*=1-Math.min(.3,.12*cg)}
     return Math.max(0,Math.min(1,v))};
   const has=r=>mine.includes(r),lives=mine.length,lossCost=lives>=2?9:30;
-  const threat=p=>E.live(p)*4+p.coins+(p.coins>=7?6:0)+(p.coins>=3?1:0);
+  const threat=p=>E.live(p)*4+p.coins+(p.coins>=E.golpeCost(S)?6:0)+(p.coins>=3?1:0);
   const pick=a=>a[Math.floor(rnd()*a.length)];
   return {S,me,pid,lvl,mem,rnd,roles,mine,left,ops,pHas,has,lives,lossCost,threat,pick,U};
 }
@@ -1226,7 +1226,7 @@ function act(c){
     else if(b==='extorquir'){const cand=ops.filter(p=>p.coins>=1);if(!cand.length)continue;
       tg=lvl===0?pick(cand):cand.slice().sort((a,b2)=>(Math.min(2,b2.coins)*(1-.6*blockP(c,b2,D))+.1*T(b2))-(Math.min(2,a.coins)*(1-.6*blockP(c,a,D))+.1*T(a)))[0];
       const n=Math.min(2,tg.coins);v=(n+n*.6)*(1-.7*blockP(c,tg,D))}
-    else if(b==='assassinar'){tg=killT();const pb=lvl===0?.3:((c.mem&&c.mem.claims[tg.id])||{}).condessa?.88:Math.max(.25,c.pHas(tg.id,'condessa'));v=(8+(E.live(tg)===1?5:0))*(1-pb)-3+(lvl>0&&me.coins>=7?-2:0)}
+    else if(b==='assassinar'){tg=killT();const pb=lvl===0?.3:((c.mem&&c.mem.claims[tg.id])||{}).condessa?.88:Math.max(.25,c.pHas(tg.id,'condessa'));v=(8+(E.live(tg)===1?5:0))*(1-pb)-3+(lvl>0&&me.coins>=E.golpeCost(S)?-2:0)}
     else if(b==='golpe'){tg=killT();v=lvl===0?(rnd()<.8?9:0):12+(E.live(tg)===1?4:0)}
     else if(b==='examinar'){tg=lvl===0?pick(ops):ops.slice().sort((a,b2)=>T(b2)-T(a))[0];v=.8}
     else if(b==='trocar'){
@@ -1648,7 +1648,7 @@ function renderRules(){
   const pan=(tit,body)=>'<div class="cfb rgp"><p class="trt">'+tit+'</p>'+body+'</div>';
   let h='<button class="back" '+(rgTab==='eras'&&rgEra&&!(S&&S.phase==='play')?'data-rgera="lista"':'data-tab="jogo"')+_L('>‹ Voltar</button><h1>Como jogar</h1><div class="rgs">')+[['basico',_L('Básico')],['cartas',_L('Cartas')],['eras','Eras']].map(q=>'<button data-rg="'+q[0]+'" aria-pressed="'+(rgTab===q[0])+'">'+q[1]+'</button>').join('')+'</div>';
   if(rgTab==='basico')h+=_L('<p class="rgo">Cada um começa com 2 cartas fechadas e 2 ')+c[1]+'. Ganha quem ficar por último com carta.</p>'+
-    pan(_L('Na sua vez, escolha uma ação'),ac('renda',_L('Ninguém bloqueia'),'+1')+ac('ajuda',D+_L(' bloqueia'),'+2')+ac('imposto',_L('Só ')+D,'+3')+ac('extorquir',_L('Só ')+C+': pega 2 de alguém. '+C+_L(' ou ')+E+' bloqueiam','+2')+ac('assassinar',_L('Só ')+A+': o alvo perde uma carta. '+Q+_L(' bloqueia'),'−3')+ac('trocar',_L('Só ')+E+': troca cartas com o baralho','')+ac('golpe','O alvo perde uma carta. Ninguém bloqueia. Com 10 '+c[1]+' é obrigatória','−7'))+
+    pan(_L('Na sua vez, escolha uma ação'),ac('renda',_L('Ninguém bloqueia'),'+1')+ac('ajuda',D+_L(' bloqueia'),'+2')+ac('imposto',_L('Só ')+D,'+3')+ac('extorquir',_L('Só ')+C+': pega 2 de alguém. '+C+_L(' ou ')+E+' bloqueiam','+2')+ac('assassinar',_L('Só ')+A+': o alvo perde uma carta. '+Q+_L(' bloqueia'),'−3')+ac('trocar',_L('Só ')+E+': troca cartas com o baralho','')+ac('golpe','O alvo perde uma carta. Ninguém bloqueia. Com 10 '+c[1]+' é obrigatória','−10'))+
     pan(_L('Blefe'),'<p class="rgt">Você pode dizer que é qualquer carta, tendo ou não. Bloqueio também pode ser blefe.</p>')+
     pan('Amém?','<p class="rgt">Aqui, “Amém?” quer dizer “duvido”. Se a pessoa blefou, ela perde uma carta. Se falou a verdade, quem perde é você, e ela troca a carta mostrada por outra do baralho.</p>')+
     pan(_L('Perder carta'),_L('<p class="rgt">Carta perdida fica aberta na mesa. Quem perde as duas sai do jogo.</p>'));
@@ -2253,7 +2253,7 @@ function eraBtn(q,k){
   else if(b==='entregar')d='Entrega até '+N(Engine.LOTE)+' da mão ao tesouro.'+nb;
   else if(b==='marchar'){d='Anda 2 passos.'+nb;v='−2'}
   else if(b==='perseguir')d='Alguém recua 1 passo. '+Q+_L(' bloqueia.');
-  else if(b==='golpe'){d='Alguém perde uma carta.'+(q==='reis'?' Você fica com a coroa.':q==='exodo'?' Fica 1 mais barata a cada praga, até 4.':'')+nb+(q==='atos'?'':' Com '+N(10)+_L(' é obrigatório.'));v='−7'}
+  else if(b==='golpe'){d='Alguém perde uma carta.'+(q==='reis'?' Você fica com a coroa.':q==='exodo'?' Fica 1 mais barata a cada praga, até 4.':'')+nb+(q==='atos'?'':' Com '+N(10)+_L(' é obrigatório.'));v='−'+Engine.golpeCost(M)}
   return '<div class="rgl"><span class="rgi"><img src="img/ui/ac-'+ACI[b]+'.png" alt=""></span><span class="cft"><b>'+esc(Engine.actName(M,k))+'</b>'+(D.role?'<small class="rgq">Dizendo ser '+esc(R[D.role])+'</small>':'')+'<small>'+esc(d)+'</small></span>'+(v?'<span class="avl">'+v+ic('coin')+'</span>':'')+'</div>';
 }
 function eraHelp(q){
@@ -2347,7 +2347,7 @@ function renderPriv(){
 }
 
 /* ---------- versão nova no ar: encerra a partida e recarrega todo mundo, para ninguém ficar preso entre duas versões ---------- */
-const BUILD='20261231-1500-6012c4';let updating=false;
+const BUILD='20261231-1507-f0c370';let updating=false;
 function checkUpdate(){
   if(updating||typeof fetch!=='function'||!/^https?:$/.test(location.protocol))return;
   fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
