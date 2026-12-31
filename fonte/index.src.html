@@ -2101,7 +2101,7 @@ function doAct(k){
 const radCan=()=>!!S&&S.st==='turn'&&!ui.pick&&(mode==='local'||S.players[S.turn].id===uid);
 const radBtn=()=>'<button class="rdb" id="rdb" aria-label="Ações"'+(radCan()?'':' disabled')+'><img src="img/ui/ic-acoes.png" alt=""></button>';
 const Rad=(()=>{
-  let el=null,open=false,hold=false,hi=-1,items=[],pos=[],c={x:0,y:0};
+  let el=null,open=false,hold=false,hi=-1,items=[],pos=[],c={x:0,y:0},t0=0;
   const mk=()=>{if(el)return;el=document.createElement('div');el.id='rad';el.hidden=true;document.body.appendChild(el);
     el.addEventListener('click',e=>{if(hold)return;const it=e.target.closest('[data-ri]');
       if(it){const i=Number(it.dataset.ri);if(i===hi)return go(i);return setHi(i)}
@@ -2122,9 +2122,9 @@ const Rad=(()=>{
       '<span class="rdc" style="left:'+c.x+'px;top:'+c.y+'px"><img src="img/ui/ic-acoes.png" alt=""></span>';
     el.hidden=false;open=true;hi=-1};
   const near=(x,y)=>{let b=-1,bd=46*46;pos.forEach((p,i)=>{const d=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(d<bd){bd=d;b=i}});return b};
-  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#rdb');if(!b||b.disabled)return;e.preventDefault();Snd.play('tap');show(b);hold=open});
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#rdb');if(!b||b.disabled)return;e.preventDefault();Snd.play('tap');show(b);hold=open;t0=Date.now()});
   document.addEventListener('pointermove',e=>{if(open&&hold)setHi(near(e.clientX,e.clientY))});
-  const up=e=>{if(!open||!hold)return;const i=near(e.clientX,e.clientY);setTimeout(()=>{hold=false},0);if(i>=0){hi=i;go(i)}};
+  const up=e=>{if(!open||!hold)return;const i=near(e.clientX,e.clientY);setTimeout(()=>{hold=false},0);if(i>=0){hi=i;go(i)}else if(Date.now()-t0>260)close()};
   document.addEventListener('pointerup',up);document.addEventListener('pointercancel',()=>{setTimeout(()=>{hold=false},0)});
   return {close,sync(){if(open&&!document.getElementById('rdb'))close()}};
 })();
