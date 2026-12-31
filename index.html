@@ -2173,6 +2173,7 @@ function play(x){
   }
 }
 function endGame(){
+  setTimeout(checkUpdate,1500);
   if(mode==='local'||mode==='treino'){S=null;persist();clearTimeout(botT);render();return}
   if(gameRef){S=null;render();chain=chain.then(()=>gameRef.set({phase:'lobby',t:Date.now()})).catch(fail)}
 }
@@ -2506,19 +2507,19 @@ function renderPriv(){
   setHTML($('privin'),_L('<h1>Cartas de ')+esc(p.name)+'</h1>'+handHTML(p)+_L('<button class="wide" data-closepriv="1">Esconder e devolver</button>'));if(pv.fresh){pv.fresh=false;kick($('privin'),'flip')}
 }
 
-/* ---------- versão nova no ar: encerra a partida e recarrega todo mundo, para ninguém ficar preso entre duas versões ---------- */
-const BUILD='20261231-1529-be8b20';let updating=false;
+/* ---------- versão nova no ar: recarrega quem não está jogando; quem está em partida só atualiza quando ela termina ---------- */
+const BUILD='20261231-1535-5ce3dc';let updating=false;
+/* partida em andamento nunca cai: a versão nova espera ela acabar (e a tela final ser fechada) */
+const emPartida=()=>!!(S&&S.phase==='play');
 function checkUpdate(){
-  if(updating||typeof fetch!=='function'||!/^https?:$/.test(location.protocol))return;
+  if(updating||emPartida()||typeof fetch!=='function'||!/^https?:$/.test(location.protocol))return;
   fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
-    if(!j||typeof j.v!=='string'||j.v===BUILD||updating)return;
+    if(!j||typeof j.v!=='string'||j.v===BUILD||updating||emPartida())return;
     /* não insiste na mesma versão antes de 1 minuto: se a página nova ainda não chegou, evita ficar recarregando sem parar */
     let last=null;try{last=JSON.parse(ls.get('amem.upd')||'null')}catch(e){}
     if(last&&last.v===j.v&&Date.now()-last.t<6e4)return;
     ls.set('amem.upd',JSON.stringify({v:j.v,t:Date.now()}));
     updating=true;$('upd').hidden=false;Snd.play('shuffle');ls.set('amem.build',j.v);
-    try{ls.del?ls.del('amem.g.local'):localStorage.removeItem('amem.g.local');localStorage.removeItem('amem.treino')}catch(e){}
-    try{if(mode==='online'&&gameRef&&S&&S.phase==='play')gameRef.delete().catch(()=>{})}catch(e){}
     setTimeout(()=>{try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.update()))}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.v)+'-'+Date.now().toString(36)+location.hash)},3100);
   }).catch(()=>{});
 }
