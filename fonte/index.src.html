@@ -623,7 +623,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;pointer
 #game .pl{padding:8px 4px;gap:10px;border-radius:16px;box-shadow:none;background:none}#game .pl.turn{background:none;box-shadow:none}#game .pl.turn .nm b{color:var(--ac)}
 #game .pl .av{width:36px;height:36px;font-size:16px}
 #game .pl .nm{display:grid;line-height:1.1;font-weight:700}#game .pl .nm b{font-size:17px;font-weight:700;overflow:hidden;text-overflow:ellipsis}#game .pl .nm small{font-size:12.5px;font-weight:600;color:var(--mu)}#game .pl .nm small.wait{color:var(--ac)}
-#game .slot{width:22px;height:28px;border-radius:7px;border:2.500px solid #fff;background:none}#game .slot.dead{border-color:#6b6578;opacity:.9}#game .slot.dead img{filter:grayscale(1);width:100%;height:100%;object-fit:cover;display:block}
+#game .slot{width:22px;height:28px;border-radius:7px;border:2.500px solid #fff;background:repeating-linear-gradient(45deg,var(--ac) 0 4px,#121212 4px 8px)}#game .slot.dead{background:#27232f}.hand.mao .face.back{padding:8px 6px;gap:6px}.hand.mao .face.back b{font-size:14px;line-height:1.05;overflow-wrap:normal;word-break:normal;hyphens:none}.hand.mao .face.back .inf{font-size:11.500px;line-height:1.2}#game .pl .x{flex:none;width:36px;min-width:36px;height:36px;min-height:0;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center}#game .pl{min-width:0}#game .pl .nm{min-width:0;flex:1}#game .slot.dead{border-color:#6b6578;opacity:.9}#game .slot.dead img{filter:grayscale(1);width:100%;height:100%;object-fit:cover;display:block}
 #game .coins{background:none;color:var(--ac);padding:0;font-size:16px;min-width:38px;display:inline-flex;align-items:center;gap:4px}#game .coins .ic{width:16px;height:16px}
 #game .pl.out{opacity:.45}
 #game #stage{border-radius:26px;padding:14px 14px 16px}
@@ -670,6 +670,17 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;pointer
 .sw.on{background:var(--ac)}.sw.on i{background:#121212;transform:translateX(22px)}
 #popin .lgs{display:grid;grid-template-columns:1fr 1fr;gap:10px}#popin .lgs button{min-height:58px;border-radius:18px;border:0;background:var(--sf2);color:#fff;font-size:17px;font-weight:700;box-shadow:none}#popin .lgs button.on{background:var(--ac);color:#121212}
 #popin .inst{margin:0;color:var(--mu);font-size:14px}
+/* ---- carta: frente e verso como no desenho ---- */
+.hand.mao .card{border:0;border-radius:22px;box-shadow:none;background:none;overflow:visible}
+.hand.mao .face{border:6px solid #fff;border-radius:22px;box-shadow:0 6px 0 #121212;box-sizing:border-box;height:190px}
+.hand.mao .face.front{background:#fff}.hand.mao .card .pt{height:146px;border-radius:16px 16px 0 0;overflow:hidden}.hand.mao .card .pt img{object-position:center 20%}
+.hand.mao .card .cap{height:32px;padding:0 2px;display:flex;align-items:center;justify-content:center;background:#fff}.hand.mao .card .cap b{font-size:13px;line-height:1;color:#121212}
+.face.back{background:#15131b;align-items:center;gap:5px;padding:6px 4px}
+.face.back small{font-size:12px;font-weight:700;color:#b9b3c8;line-height:1;white-space:nowrap}
+.face.back .aci{width:auto;height:34px;rotate:7deg;margin-top:2px}.face.back img.aci{height:34px;width:34px}.face.back .aci .ic{width:30px;height:30px}
+.face.back b,.hand.mao .face.back b{font-size:15px;font-weight:700;color:#fff;line-height:1;overflow-wrap:normal}
+.face.back .avl{font-size:13px}.face.back .dv{align-self:stretch;height:2px;background:#27232f;margin:3px 8px 1px;display:block}
+.face.back .inf,.hand.mao .face.back .inf{font-size:11px;font-weight:600;color:#b9b3c8;line-height:1.15;text-align:center}
 </style>
 
 <script id="engine">
@@ -1863,10 +1874,15 @@ const nm=id=>{const p=Engine.P(S,id);return p?p.name:'?'};
 const seat=id=>Math.max(0,S.players.findIndex(p=>p.id===id));
 const av=id=>'<span class="av" style="background:'+HUES[seat(id)%6]+'">'+esc(nm(id)[0].toUpperCase())+'</span>';
 /* Carta: toque para virar e ler a função no verso. O botão de escolha, quando existe, fica embaixo. */
+function versoHTML(r){
+  let ks=[];try{ks=Engine.actsOf(S)}catch(e){}
+  const main=ks.find(k=>Engine.A(S,k).role===r),bl=ks.filter(k=>(Engine.A(S,k).blockBy||[]).includes(r));
+  return '<small>'+RN(r)+'</small>'+(main?acIcon(main)+'<b>'+AN(main)+'</b>'+acVal(main):'<img class="aci" src="img/ui/ac-escudo.png" alt=""><b>Bloqueio</b>')+'<i class="dv"></i><span class="inf">'+(bl.length?'Bloqueia '+bl.map(k=>AN(k)).join(' e '):'Não bloqueia nada')+'</span>';
+}
 function cardHTML(r,cls,pick){
   return '<div class="cell"><button class="card'+(cls?' '+cls:'')+'" data-flipc="1" aria-label="'+RN(r)+': toque para ver a função"><span class="flp">'+
     '<span class="face front">'+pt(r,curTheme())+'<span class="cap"><b>'+RN(r)+'</b></span></span>'+
-    '<span class="face back"><b>'+RN(r)+'</b><span class="inf">'+esc(X().info[r])+'</span></span></span></button>'+(pick||'')+'</div>';
+    '<span class="face back">'+versoHTML(r)+'</span></span></button>'+(pick||'')+'</div>';
 }
 function renderGame(){
   if(ui.v!==S.v||ui.gid!==S.gid)ui={pick:null,sel:[],priv:null,v:S.v,gid:S.gid,endArm:false,deal:ui.deal};

@@ -1,5 +1,9 @@
 # (chave em português, inglês, espanhol, francês). Chave terminada em ~ casa pelo começo do texto.
 ROWS = [
+('Bloqueio', 'Block', 'Bloqueo', 'Blocage'),
+('Bloqueia ', 'Blocks ', 'Bloquea ', 'Bloque '),
+('Não bloqueia nada', 'Blocks nothing', 'No bloquea nada', 'Ne bloque rien'),
+(' e ', ' and ', ' y ', ' et '),
 ('Opções', 'Options', 'Opciones', 'Options'),
 ('Som', 'Sound', 'Sonido', 'Son'),
 ('Nome', 'Name', 'Nombre', 'Nom'),
