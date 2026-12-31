@@ -491,7 +491,7 @@ html,body{overscroll-behavior-y:none}
 .watch{margin-top:8px;font-size:13.5px;opacity:.8;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.watch .ic{width:16px;height:16px}
 .jg{display:block;width:100%;min-height:84px;margin-top:26px;font-size:34px;font-weight:700;border-radius:28px;box-shadow:0 8px 0 #121212}
 .jg:active{transform:translateY(5px);box-shadow:0 3px 0 #121212}
-#jogarov,#popov{background:#000000b0;z-index:40;padding:0;align-items:flex-end;justify-content:center}#jogarov>.jgin,#popov>.jgin{margin:0}
+#jogarov,#popov{background:#000000b0;z-index:40;padding:0;align-items:flex-end;justify-content:center}#jogarov{padding-bottom:var(--kb,0px);transition:padding-bottom .18s ease-out}#jogarov>.jgin,#popov>.jgin{margin:0}
 .jgin{display:grid;gap:10px;background:var(--sf);border-radius:34px 34px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));width:100%;max-width:480px;animation:folha .32s cubic-bezier(.2,.9,.25,1) both}
 .jgin::before{content:'';justify-self:center;width:46px;height:6px;border-radius:3px;background:#3a3546;margin-bottom:4px}
 @keyframes folha{from{transform:translateY(100%)}}.jgh{display:flex;align-items:center;justify-content:space-between}.jgh h1{margin:0}
@@ -1174,6 +1174,8 @@ function jogarHTML(){
 }
 function codeBoxes(){const el=$('code');if(!el)return;const v=el.value=el.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);[...el.parentNode.querySelectorAll('i')].forEach((b,i)=>{b.textContent=v[i]||'';b.className=v[i]?'f':i===v.length?'c':''})}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='code')codeBoxes()});
+/* teclado do celular: sobe a folha para ela ficar logo acima do teclado */
+(function(){const vv=window.visualViewport;if(!vv)return;const up=()=>{const kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));document.documentElement.style.setProperty('--kb',(kb>60?kb:0)+'px')};vv.addEventListener('resize',up);vv.addEventListener('scroll',up);window.addEventListener('focusin',()=>setTimeout(up,250));window.addEventListener('focusout',()=>setTimeout(up,250))})();
 function openJogar(st){jgState=st;setHTML($('jogarin'),jogarHTML());$('jogarov').hidden=false;if(st==='code'){codeBoxes();setTimeout(()=>{const el=$('code');if(el)el.focus()},60)}if(st==='nome')setTimeout(()=>{const el=$('nomein');if(el)el.focus()},60)}
 function closeJogar(){$('jogarov').hidden=true;setHTML($('jogarin'),'')}
 function popHTML(){
