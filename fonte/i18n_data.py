@@ -1,5 +1,11 @@
 # (chave em português, inglês, espanhol, francês). Chave terminada em ~ casa pelo começo do texto.
 ROWS = [
+('Jogar sem conta', 'Play without an account', 'Jugar sin cuenta', 'Jouer sans compte'),
+('Entrar com conta: em breve', 'Sign in with an account: coming soon', 'Entrar con cuenta: próximamente', 'Connexion avec un compte : bientôt'),
+('Seu nome no jogo', 'Your name in the game', 'Tu nombre en el juego', 'Ton nom dans le jeu'),
+('Ex.: Daniel', 'E.g. Daniel', 'Ej.: Daniel', 'Ex. : Daniel'),
+('Entrar na mesa', 'Join table', 'Entrar a la mesa', 'Rejoindre la table'),
+(' personagens, 3 cartas de cada.', ' characters, 3 cards of each.', ' personajes, 3 cartas de cada uno.', ' personnages, 3 cartes de chacun.'),
 ('Tem novidade!', 'Something new!', '¡Hay novedades!', 'Du nouveau !'),
 ('Atualizando o jogo. A partida foi encerrada para todo mundo continuar na mesma versão.', 'Updating the game. The match was ended so everyone stays on the same version.', 'Actualizando el juego. La partida terminó para que todos sigan en la misma versión.', 'Mise à jour du jeu. La partie a été arrêtée pour que tout le monde reste sur la même version.'),
 ('Como você se chama?', 'What is your name?', '¿Cómo te llamas?', 'Comment tu t’appelles ?'),
