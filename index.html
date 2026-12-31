@@ -708,6 +708,8 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;pointer
 #game .pl{margin:1px 0}
 .ulg{display:flex;justify-content:center;font-size:min(23vw,104px);line-height:1;color:var(--ac);rotate:-4deg;padding:10px 0 18px}
 .ulg span{display:inline-block;-webkit-text-stroke:.11em #121212;paint-order:stroke fill;text-shadow:.04em .09em 0 #121212,.03em .06em 0 #121212;margin:0 -.012em}
+.ulg.lgsp{margin:0;font-family:var(--disp);font-weight:700;font-size:min(25vw,112px)}.ulg.lgin{font-size:min(22vw,100px)}
+.acts.ab .aci{width:26px;height:26px}.rgi img{width:26px;height:26px}.seg3 button img{width:34px;height:34px}.face.back img.aci{height:40px;width:40px}
 .lgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lgs button{padding:12px 6px;font-size:15px}.lgs button.on{background:var(--ac);color:#111}
 </style>
 
@@ -1477,7 +1479,7 @@ function paint(enter){
 function renderHome(){
   const nm=ls.get('amem.g.name')||'',k='home'+theme+(net||'')+'|'+nm+'|'+JSON.stringify(gset);if(stageKey===k)return;stageKey=k;
   $('fan').innerHTML=Engine.ROLES.map(r=>pt(r,theme)).join('');
-  $('logo').innerHTML=[...T().title].map(c=>'<span>'+esc(c)+'</span>').join('');$('logo').setAttribute('aria-label',T().title);$('edition').textContent=_L('Edição ')+T().ed;
+  $('logo').className='ulg lgsp';$('logo').innerHTML=[...T().title].map((c,i)=>'<span style="--n:'+i+'">'+esc(c)+'</span>').join('');$('logo').setAttribute('aria-label',T().title);$('edition').textContent=_L('Edição ')+T().ed;
   const G0=Engine.setOf({set:gset}),f=[G0.ds[0],'capitao',G0.es[0]];
   setHTML($('homep'),nm?'<div class="hp"><div class="hpt"><button class="hpe" data-pop="era">Era: <b>'+esc(T().ed)+'</b>'+CHEV+'</button></div><div class="hpf">'+pt(f[0],theme)+pt(f[1],theme)+pt(f[2],theme)+_L('</div><button class="pri jg" id="jogar">Jogar</button></div>')+
     '':'');
@@ -1885,7 +1887,7 @@ function intro(N){
 function intro2(N){
   const o=$('intro'),th=TH[N.theme]||TH.classico,n=N.players.length,base=.85,gid=N.gid;
   if(o.hidden||o.classList.contains('out'))return;
-  $('introin').innerHTML='<div class="logo">'+[...th.title].map(c=>'<span>'+esc(c)+'</span>').join('')+_L('</div><div class="ed">Edição ')+th.ed+'</div><div class="ipl">'+
+  $('introin').innerHTML='<div class="ulg lgin">'+[...th.title].map((c,i)=>'<span style="--n:'+i+'">'+esc(c)+'</span>').join('')+_L('</div><div class="ed">Edição ')+th.ed+'</div><div class="ipl">'+
     N.players.map((p,i)=>'<div class="ip" style="--d:'+(base+i*.16).toFixed(2)+'s"><span class="av" style="background:'+HUES[i%6]+'">'+esc(p.name[0].toUpperCase())+'</span><span class="nm">'+esc(p.name)+'</span><span class="slot"></span><span class="slot"></span></div>').join('')+
     '</div><div class="ifirst" style="--d:'+(base+n*.16+.5).toFixed(2)+'s">'+esc(N.players[N.turn].name)+_L(' começa!</div>');
   o.hidden=false;Snd.play('swish');
@@ -2088,7 +2090,7 @@ function renderPriv(){
 }
 
 /* ---------- versão nova no ar: encerra a partida e recarrega todo mundo, para ninguém ficar preso entre duas versões ---------- */
-const BUILD='20261231-0831-79d4c5';let updating=false;
+const BUILD='20261231-0835-8142e7';let updating=false;
 function checkUpdate(){
   if(updating||typeof fetch!=='function'||!/^https?:$/.test(location.protocol))return;
   fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
