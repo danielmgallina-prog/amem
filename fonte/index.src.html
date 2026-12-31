@@ -565,6 +565,29 @@ main>div>section.hm:not(#game),main>section.hm{background:none;box-shadow:none;p
 .nmr{width:100%;border:0;color:#fff;text-align:left;margin:0 0 10px;min-height:68px}.cm .nmr{background:var(--sf);box-shadow:0 6px 0 #00000038;border-radius:24px;padding:12px 14px}
 .nma{display:flex}.nma .av{width:36px;height:36px;font-size:16px;margin-left:-10px;border:3px solid var(--sf)}.nma .av:first-child{margin-left:0}.nma:empty{display:none}
 .nmg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nmg input{min-height:52px;font-size:17px;border-radius:16px;min-width:0}
+/* ---- vida nos botões ---- */
+button{transition:transform .14s cubic-bezier(.3,1.7,.5,1),box-shadow .12s ease-out,background-color .16s,color .16s,opacity .16s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active:not(:disabled){transform:scale(.94)}
+button.pri:active:not(:disabled),.jb:active:not(:disabled),.jg:active:not(:disabled),.seg3 button:active,.cm #mkroom:active,.cm #startlocal:active,.cm #starttreino:active{transform:translateY(5px) scale(.985);box-shadow:0 1px 0 #121212}
+.boing{animation:boing .38s cubic-bezier(.3,1.5,.5,1)}
+@keyframes boing{0%{transform:scale(.94)}45%{transform:scale(1.06)}75%{transform:scale(.985)}100%{transform:scale(1)}}
+.seg3 button[aria-pressed=true],.erab.on,.gcfg .slots.dk .chip.on .pt{animation:popin .3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes popin{0%{transform:scale(.86)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
+.gcfg .slots.dk .chip.on::after{animation:popin .32s .05s cubic-bezier(.3,1.8,.5,1) both}
+.jgin>*{animation:rise .36s cubic-bezier(.22,1,.36,1) both}.jgin>*:nth-child(2){animation-delay:.04s}.jgin>*:nth-child(3){animation-delay:.08s}.jgin>*:nth-child(4){animation-delay:.12s}.jgin>*:nth-child(5){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+#popin.gcfg>*{animation:none}
+.hp{animation:rise .45s cubic-bezier(.22,1,.36,1) both}
+.hpf .pt{animation:cardin .55s cubic-bezier(.3,1.5,.5,1) both,bob 3.2s ease-in-out .6s infinite}
+.hpf .pt:nth-child(1){animation-delay:.08s,.7s}.hpf .pt:nth-child(2){animation-delay:.16s,.5s}.hpf .pt:nth-child(3){animation-delay:.24s,.9s}
+@keyframes cardin{from{opacity:0;translate:0 40px;scale:.7}}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.hp .jg{animation:pulse 2.4s ease-in-out 1s infinite}
+@keyframes pulse{0%,100%{scale:1}50%{scale:1.025}}
+.cfr .cv,.hpe{transition:transform .16s cubic-bezier(.3,1.7,.5,1)}.cfr:active .cv{transform:scale(.9) rotate(-6deg)}
+.cbs i{transition:transform .14s cubic-bezier(.3,1.8,.5,1),background-color .12s}.cbs i.f{animation:popin .22s cubic-bezier(.3,1.8,.5,1)}
+.hn.on svg{animation:bob 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.hpf .pt,.hp .jg,.hn.on svg{animation:none}}
 </style>
 
 <script id="engine">
@@ -1176,6 +1199,8 @@ function jogarHTML(){
   return head('Jogar')+'<button class="pri jb" data-go="online" data-jm="0">Criar mesa</button><button class="jb w" data-jcode="1">Entrar com código</button>';
 }
 function codeBoxes(){const el=$('code');if(!el)return;const v=el.value=el.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);[...el.parentNode.querySelectorAll('i')].forEach((b,i)=>{b.textContent=v[i]||'';b.className=v[i]?'f':i===v.length?'c':''})}
+document.addEventListener('touchstart',()=>{},{passive:true});
+document.addEventListener('pointerup',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;b.classList.remove('boing');void b.offsetWidth;b.classList.add('boing');setTimeout(()=>b.classList.remove('boing'),420)},{passive:true});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='code')codeBoxes();const m=e.target&&/^n([0-5])$/.exec(e.target.id||'');if(m){localNames[+m[1]]=e.target.value;ls.set('amem.g.names',JSON.stringify(localNames))}});
 /* teclado do celular: sobe a folha para ela ficar logo acima do teclado */
 (function(){const vv=window.visualViewport;if(!vv)return;const up=()=>{const kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));document.documentElement.style.setProperty('--kb',(kb>60?kb:0)+'px')};vv.addEventListener('resize',up);vv.addEventListener('scroll',up);window.addEventListener('focusin',()=>setTimeout(up,250));window.addEventListener('focusout',()=>setTimeout(up,250))})();
@@ -1563,6 +1588,10 @@ function inviteImage(name,code){
 }
 function renderLobby(){
   const p2p=net==='p2p';
+  if(p2p&&!room&&joinMode){ /* saiu ou a mesa não abriu: volta ao início e reabre a folha do código com o aviso */
+    const msg=$('lobbynote').textContent;joinMode=false;mode=null;ls.set('amem.modo','');note('');
+    if(msg)setTimeout(()=>{openJogar('code');const cn=$('codenote');if(cn)cn.textContent=msg},50);
+    return render()}
   $('namerow').parentNode.hidden=joined||(!!room&&autoJ===room.code&&!lobby.length);const pre=p2p&&!room;$('lobbybody').hidden=pre;$('lobbyh').textContent=pre?(joinMode?'Entrar com código':'Criar mesa'):'Sala de espera';$('lobby').querySelector('[data-seg]').hidden=!pre||joinMode;$('gcfg2').hidden=pre&&joinMode;$('mkroom').hidden=!pre||joinMode;$('share').hidden=pre&&!joinMode;
   setHTML($('share'),p2p?(room
       ?'<p class="mu">Código da mesa</p><p class="addr code">'+esc(room.code)+'</p><div class="row"><button class="wide pri" id="invite">Convidar</button><button id="leaveroom">Sair</button></div>'+(room.host?'<p class="mu" style="margin-top:10px">Deixe o jogo aberto na tela até todo mundo entrar.</p>':'')
@@ -1899,12 +1928,14 @@ function checkUpdate(){
     let last=null;try{last=JSON.parse(ls.get('amem.upd')||'null')}catch(e){}
     if(last&&last.v===j.v&&Date.now()-last.t<6e5)return;
     ls.set('amem.upd',JSON.stringify({v:j.v,t:Date.now()}));
-    updating=true;$('upd').hidden=false;Snd.play('shuffle');
+    updating=true;$('upd').hidden=false;Snd.play('shuffle');ls.set('amem.build',j.v);
     try{ls.del?ls.del('amem.g.local'):localStorage.removeItem('amem.g.local');localStorage.removeItem('amem.treino')}catch(e){}
     try{if(mode==='online'&&gameRef&&S&&S.phase==='play')gameRef.delete().catch(()=>{})}catch(e){}
     setTimeout(()=>{try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.update()))}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.v)+location.hash)},3100);
   }).catch(()=>{});
 }
+/* versão nova aberta direto (link ou recarregar): mostra a novidade uma vez */
+try{const pb=ls.get('amem.build');if(pb&&pb!==BUILD&&location.hash!=='#atualizacao'){$('upd').hidden=false;setTimeout(()=>{$('upd').hidden=true},2600)}ls.set('amem.build',BUILD)}catch(e){}
 if(location.hash==='#atualizacao'){$('upd').hidden=false;setTimeout(()=>{$('upd').hidden=true;history.replaceState(null,'',location.pathname)},6000)}
 setTimeout(checkUpdate,6000);setInterval(checkUpdate,45000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
