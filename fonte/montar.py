@@ -79,4 +79,9 @@ rep('<script id="art">',i18n+'<script id="art">')
 import time,hashlib
 BUILD=time.strftime('%Y%m%d-%H%M')+'-'+hashlib.md5(s.encode()).hexdigest()[:6]
 s=s.replace('__BUILD__',BUILD);open('../versao.json','w').write(json.dumps({'v':BUILD}))
+# ---------- política de segurança: só roda o script que saiu daqui ----------
+import base64
+H=["'sha256-"+base64.b64encode(hashlib.sha256(x.encode()).digest()).decode()+"'" for x in re.findall(r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>',s)]
+CSP="default-src 'self'; script-src 'self' "+' '.join(H)+"; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+s=s.replace('__CSP__','<meta http-equiv="Content-Security-Policy" content="'+CSP+'">')
 open('../index.html','w',encoding='utf-8').write(s);print('ok',len(s)//1024,'KB')

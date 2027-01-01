@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+__CSP__
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Amém?</title>
 <meta name="claude:search" content="Versão de teste de um jogo de cartas de blefe para 2 a 6 pessoas com tema cristão, dividido em eras da Bíblia: Gênesis, Êxodo, Reis, Exílio, Atos e Hoje. Cada era tem cinco personagens e uma regra própria. Dá para jogar num celular só, passando de mão em mão, ou treinar contra robôs. Visual de party game roxo com cartas ilustradas.">
@@ -219,9 +221,9 @@ button.card.sel::after{content:"fica"}
 <!-- ===== Diário ===== -->
 <section id="diario" hidden><h1>Diário da partida</h1><ul id="log"></ul></section>
 </main>
-<div class="ov" id="jogarov" hidden><div class="in jgin" id="jogarin"></div></div>
+<div class="ov" id="jogarov" hidden><div class="in jgin" id="jogarin" role="dialog" aria-modal="true" aria-label="Jogar"></div></div>
 <div class="ov" id="vit" hidden><div class="vin" id="vitin"></div></div>
-<div class="ov" id="popov" hidden><div class="in jgin gcfg" id="popin"></div></div>
+<div class="ov" id="popov" hidden><div class="in jgin gcfg" id="popin" role="dialog" aria-modal="true" aria-label="Opções"></div></div>
 
 
 <!-- ===== Tela particular (um celular só) e momentos ===== -->
@@ -546,7 +548,7 @@ main>div>section.cm:not(#game),main>section.cm{background:none;box-shadow:none;p
 .erab{background:var(--sf2)}
 #entrar{display:grid;gap:16px;justify-items:center}#entrar[hidden]{display:none}#entrar .jg{font-size:27px;min-height:76px}
 .ebr{display:flex;flex-wrap:nowrap;gap:12px;margin-top:8px}#entrar{grid-template-columns:1fr}#entrar .jg{margin-top:26px}.ebi{flex:none;width:64px;height:56px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;opacity:.5}.ebi img{width:28px;height:28px;display:block}
-.ebt{margin:0;color:#fff;opacity:.8;font-size:14px;font-weight:600}
+.ebt{margin:0;color:#fff;font-size:14px;font-weight:600}
 .jgin input{min-height:58px;font-size:20px;border-radius:18px}
 main>div>section.hm:not(#game),main>section.hm{background:none;box-shadow:none;padding:0 2px 110px}
 .hp{display:grid;gap:14px;width:100%;background:var(--sf);border-radius:24px;padding:14px 16px 18px;box-shadow:0 6px 0 #3f17a8;margin:0 0 12px;border:0;color:#fff;text-align:left}
@@ -798,6 +800,7 @@ img.cv,.erab img{object-fit:contain!important;background:none!important;border-r
 
 <script id="engine">
 /* Regras do jogo: funções puras sobre um estado JSON. Os papéis têm chaves fixas; o tema só troca nomes. */
+const Sorte=()=>{try{return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}catch(e){return Math.random()}};
 const Engine=(()=>{
 const ROLES=['duque','assassino','capitao','embaixador','condessa'];
 const TH={
@@ -910,7 +913,7 @@ const say=(S,t)=>{S.log.push(t)};const tell=say;
 const ev=(S,e)=>{S.ev.push(e)};
 const coins=(S,n)=>n+' '+th(S).coin[n===1?0:1];
 
-function create(list,theme,rnd=Math.random,set){
+function create(list,theme,rnd=Sorte,set){
   set=(q=>({d:q.d,e:q.e,roles:q.roles}))(setOf({set}));
   const deck=shuffle(rolesOf({set}).flatMap(r=>[r,r,r]),rnd);
   const players=list.map(p=>({id:p.id,name:p.name,coins:2,cards:[{r:deck.pop(),dead:false},{r:deck.pop(),dead:false}]}));
@@ -1144,7 +1147,7 @@ function step(S,x,rnd){
   return false;
 }
 /* keepEv: junta os acontecimentos de várias jogadas aplicadas de uma vez. */
-function apply(S0,x,rnd=Math.random,keepEv=false){
+function apply(S0,x,rnd=Sorte,keepEv=false){
   if(!S0||S0.phase!=='play'||S0.st==='over')return null;
   const S=JSON.parse(JSON.stringify(S0));
   if(!keepEv||!Array.isArray(S.ev))S.ev=[];
@@ -1359,6 +1362,63 @@ const ICONS={"gear": "M10.01 4.56L10.25 1.55L13.75 1.55L13.99 4.56L15.85 5.33L18
 const ic=n=>n==='bot'?'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 2h2v3h4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h4V2ZM8.500 9.500a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600Zm7 0a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600ZM8 15v1.500h8V15H8ZM1 10h2v5H1v-5Zm20 0h2v5h-2v-5Z"/></svg>':n==='chat'?'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.5 3h15A2.5 2.5 0 0 1 22 5.500v9a2.5 2.5 0 0 1-2.5 2.5H12l-5.2 4.300c-.700.500-1.600 0-1.600-.800V17h-.700A2.5 2.5 0 0 1 2 14.500v-9A2.5 2.5 0 0 1 4.500 3Zm3 5.300a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400Zm4.500 0a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400Zm4.500 0a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400Z"/></svg>':n==='lang'?'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="9.3" fill="none"/><ellipse cx="12" cy="12" rx="4.1" ry="9.3" fill="none"/><path fill="none" d="M2.9 12h18.2M4.5 7.3h15M4.5 16.7h15"/></g></svg>':n==='phones'?'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g transform=\"translate(6.2 12.4) rotate(-10) scale(.62) translate(-12 -12)\"><path fill-rule=\"evenodd\" d=\"M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zM10 4.2h4v1.3h-4zM12 17.2a1.4 1.4 0 100 2.8 1.4 1.4 0 000-2.8z\"/></g><g transform=\"translate(17.8 11.6) rotate(10) scale(.62) translate(-12 -12)\"><path fill-rule=\"evenodd\" d=\"M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zM10 4.2h4v1.3h-4zM12 17.2a1.4 1.4 0 100 2.8 1.4 1.4 0 000-2.8z\"/></g></svg>':'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="'+ICONS[n]+'"/></svg>';
 </script>
 
+<script id="guarda">
+/* Tudo que chega de outro celular passa por aqui antes de entrar no jogo: ninguém na mesa consegue pôr código na tela dos outros
+   nem derrubar a partida com dados tortos. Texto perde os sinais de HTML; partida fora do formato é ignorada. */
+const Guarda=(()=>{
+  const ID=/^[\w-]{1,80}$/,CH=/^[\w:-]{1,80}$/,MAX={'golpe-jogadores':40,'golpe-reacoes':40,'golpe-olho':80,golpe:4},RUIM=new Set(['__proto__','constructor','prototype']);
+  const ST=['turn','ract','rblock','lose','show','peek','exch','over'],PAPEIS=new Set([...Engine.ROLES,...Engine.SLOT_D,...Engine.SLOT_E]);
+  const texto=t=>t.slice(0,300).replace(/[<>"`]/g,'');
+  function limpa(v,fundo,cont){
+    if(++cont.n>6000||fundo>7)throw 0;
+    if(v===null||typeof v==='boolean')return v;
+    if(typeof v==='number'){if(!Number.isFinite(v))throw 0;return v}
+    if(typeof v==='string')return texto(v);
+    if(Array.isArray(v))return v.map(x=>limpa(x===undefined?null:x,fundo+1,cont));
+    if(typeof v!=='object')throw 0;
+    const o={};for(const k of Object.keys(v)){if(v[k]===undefined)continue;if(!CH.test(k)||RUIM.has(k))throw 0;o[k]=limpa(v[k],fundo+1,cont)}return o}
+  const int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b,obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+  function partida(g){
+    if(g.phase!=='play')return typeof g.phase==='string';
+    if(!Engine.TH[g.theme]||!ST.includes(g.st)||typeof g.gid!=='string'||!g.gid||!int(g.v,0,1e9)||!int(g.win,0,1e9))return false;
+    const P=g.players;if(!Array.isArray(P)||P.length<2||P.length>6)return false;
+    const ids=new Set();
+    for(const p of P){if(!obj(p)||!ID.test(p.id)||RUIM.has(p.id)||ids.has(p.id)||typeof p.name!=='string'||!int(p.coins,0,99)||!Array.isArray(p.cards)||p.cards.length>12)return false;ids.add(p.id);
+      for(const c of p.cards)if(!obj(c)||!PAPEIS.has(c.r)||(c.was!=null&&!PAPEIS.has(c.was)))return false}
+    if(!int(g.turn,0,P.length-1)||!Array.isArray(g.deck)||g.deck.length>60||g.deck.some(c=>!PAPEIS.has(c)))return false;
+    for(const k of ['claims','passed','ev','log'])if(!Array.isArray(g[k]))return false;
+    const quem=x=>x==null||ids.has(x);
+    if(g.act!=null&&(!obj(g.act)||!ids.has(g.act.by)||!quem(g.act.target)||typeof g.act.t!=='string'||!Engine.A(g,g.act.t)))return false;
+    if((g.st==='ract'||g.st==='rblock')&&!g.act)return false;
+    if(g.block!=null&&(!obj(g.block)||!ids.has(g.block.by)||(g.block.role!=null&&!PAPEIS.has(g.block.role))))return false;
+    if(g.st==='rblock'&&!g.block)return false;
+    if(g.st==='lose'&&(!obj(g.lose)||!ids.has(g.lose.pid)))return false;
+    if((g.st==='show'||g.st==='peek')&&(!obj(g.peek)||!ids.has(g.peek.pid)))return false;
+    if(g.st==='exch'&&!(Array.isArray(g.exch)&&g.exch.every(c=>PAPEIS.has(c)||(obj(c)&&PAPEIS.has(c.r)))||obj(g.exch)))return false;
+    if(!quem(g.winner)||(g.ev.some(e=>!obj(e))))return false;
+    const e=g.era;
+    if(e!=null){
+      if(!obj(e)||e.k!==g.theme||!Engine.ERA_SET[e.k]||!quem(e.king))return false;
+      for(const k of ['left','pragas','kr','pot','rd'])if(e[k]!=null&&!int(e[k],-9,9999))return false;
+      const t={genesis:'cel',exodo:'pos',exilio:'hon',atos:'dado'}[e.k];if(t&&!obj(e[t]))return false;
+      for(const k of ['cel','pos','hon','dado'])if(e[k]!=null)for(const i in e[k])if(!ids.has(i)||!int(e[k][i],-99,9999))return false}
+    return true}
+  /* devolve o dado limpo, ou null quando não presta */
+  function doc(path,data){
+    try{
+      const q=String(path).split('/');if(q.length!==2||!MAX[q[0]]||!ID.test(q[1])||RUIM.has(q[1])||!obj(data))return null;
+      const d=limpa(data,0,{n:0});
+      if(q[0]==='golpe'){if(q[1]==='mesa')return partida(d)?d:null;if(q[1]!=='cfg')return null;
+        if(d.adm!=null&&!ID.test(d.adm))return null;if(d.set!=null&&!obj(d.set))return null;return d}
+      if(q[0]==='golpe-jogadores')return typeof d.name==='string'?d:null;
+      return d}catch(e){return null}}
+  /* a mesa inteira: o que não presta fica como estava */
+  function mesa(nova,velha){const o={},n={};if(!obj(nova))return velha;
+    for(const k of Object.keys(nova).slice(0,200)){const c=k.split('/')[0],d=doc(k,nova[k]);if(d){if((n[c]=(n[c]||0)+1)<=MAX[c])o[k]=d}else if(velha&&velha[k])o[k]=velha[k]}
+    return o}
+  const cabe=(store,path)=>path in store||Object.keys(store).filter(k=>k.split('/')[0]===path.split('/')[0]).length<(MAX[path.split('/')[0]]||0);
+  return {doc,mesa,cabe}})();
+</script>
 <script id="ui">
 (()=>{
 const {ACTS,TH,ERA_SET}=Engine,pt=Art.portrait;
@@ -1403,7 +1463,7 @@ for(const k in ERA_TX){const e=ERA_TX[k],c=TX.crente;TX[k]={sub:e.sub,lose:e.los
 const ERAS=['genesis','exodo','reis','exilio','atos','crente'],okEra=t=>ERAS.includes(t)?t:'crente';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const clean=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,14);
+const clean=s=>String(s||'').replace(/[<>"`]/g,'').replace(/\s+/g,' ').trim().slice(0,14);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const setHTML=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 const kick=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
@@ -1650,7 +1710,7 @@ function startLocal(){
   if(names.length<2){$('setupnote').textContent='Coloque pelo menos 2 nomes.';return}
   if(new Set(names.map(n=>n.toLowerCase())).size<names.length){$('setupnote').textContent='Tem nome repetido. Mude um deles.';return}
   $('setupnote').textContent='';
-  setState(Engine.create(names.map((n,i)=>({id:'p'+i,name:n})),theme,Math.random,gset));tour={gid:S.gid,i:0,open:false};persist();render();
+  setState(Engine.create(names.map((n,i)=>({id:'p'+i,name:n})),theme,Sorte,gset));tour={gid:S.gid,i:0,open:false};persist();render();
 }
 
 function persist(){if(mode==='local')ls.set('amem.g.local',S?JSON.stringify(S):'');if(mode==='treino')ls.set('amem.treino',S?JSON.stringify(S):'')}
@@ -1660,7 +1720,7 @@ function lanDB(){
   const store={},subs=new Set();let ready=false;
   const fire=()=>subs.forEach(f=>f());
   const es=new EventSource('/api/events');
-  es.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}for(const k in store)delete store[k];Object.assign(store,d);ready=true;fire()};
+  es.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}d=Guarda.mesa(d,Object.assign({},store));for(const k in store)delete store[k];Object.assign(store,d);ready=true;fire()};
   const snap=p=>({id:p.split('/').pop(),exists:p in store,data:()=>store[p],metadata:{fromCache:false}});
   const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw {code:'unavailable'}});
   const sub=g=>{subs.add(g);g()};
@@ -1684,7 +1744,8 @@ function p2pDB(code,host,onState,opt){
   const fire=()=>subs.forEach(f=>f());
   const snap=p=>({id:p.split('/').pop(),exists:p in store,data:()=>store[p],metadata:{fromCache:false}});
   const sub=f=>{subs.add(f);f()};
-  const valid=m=>m&&typeof m.path==='string'&&/^golpe[\w-]*\/[\w-]{1,80}$/.test(m.path)&&(m.op==='del'||(m.op==='set'&&m.data&&typeof m.data==='object'));
+  const valid=m=>{if(!m||typeof m.path!=='string'||!/^golpe[\w-]*\/[\w-]{1,80}$/.test(m.path))return false;if(m.op==='del')return m.path!=='golpe/mesa'&&m.path!=='golpe/cfg';
+    if(m.op!=='set'||!Guarda.cabe(store,m.path))return false;const d=Guarda.doc(m.path,m.data);if(!d)return false;m.data=d;return true};
   /* jogada atrasada não apaga uma mais nova da mesma partida */
   const velha=m=>{const o=store['golpe/mesa'],n=m.data;return m.op==='set'&&m.path==='golpe/mesa'&&o&&n&&o.gid&&o.gid===n.gid&&n.v<=o.v&&!same(o,n)};
   const apply=m=>{if(m.op==='set')store[m.path]=m.data;else delete store[m.path]};
@@ -1699,11 +1760,13 @@ function p2pDB(code,host,onState,opt){
     P.on('connection',c=>{
       if(P!==peer)return;
       if(!host){c.on('open',()=>{if(!host)c.send({t:'moved',g})});return}   // já não seguro a mesa: aponto quem segura
-      conns.add(c);alone=0;
+      if(conns.size>=30){c.on('open',()=>{try{c.close()}catch(e){}});return}
+      conns.add(c);alone=0;let cota=60,cotaT=Date.now();
       c.on('open',()=>c.send(pack()));
       c.on('data',m=>{
         if(!host)return;
-        if(m&&m.t==='ping'){c.who=m.u||c.who;c.at=Date.now();if(c.open)c.send({t:'pong'});return}
+        {const a=Date.now();cota=Math.min(60,cota+(a-cotaT)*.02);cotaT=a;if(--cota<0){conns.delete(c);try{c.close()}catch(e){}return}}   // enxurrada de mensagens: desliga
+        if(m&&m.t==='ping'){c.who=typeof m.u==='string'&&/^[\w-]{1,80}$/.test(m.u)?m.u:c.who;c.at=Date.now();if(c.open)c.send({t:'pong'});return}
         if(!valid(m))return;c.at=Date.now();
         if(velha(m)){if(c.open){c.send({t:'no',path:m.path});c.send(pack())}return}
         apply(m);cast();fire()});
@@ -1757,8 +1820,8 @@ function p2pDB(code,host,onState,opt){
         const L=P.connect(rid(n),{reliable:true,serialization:'json'});if(!L)return gone(n);
         L.on('data',m=>{
           if(fim)return;
-          if(m&&m.t==='moved'){try{L.close()}catch(e){}if(m.g>=min)go(m.g);gone(n);return}
-          if(m&&m.t==='store'&&m.store){const mg=m.g||0;if(mg<min){try{L.close()}catch(e){}return gone(n)}
+          if(m&&m.t==='moved'){try{L.close()}catch(e){}if(Number.isInteger(m.g)&&m.g>=min&&m.g<1e6)go(m.g);gone(n);return}
+          if(m&&m.t==='store'&&m.store&&typeof m.store==='object'){const mg=Number.isInteger(m.g)&&m.g>0&&m.g<1e6?m.g:0;if(mg<min){try{L.close()}catch(e){}return gone(n)}
             if(best&&best.g>=mg){try{L.close()}catch(e){}}else{if(best)try{best.L.close()}catch(e){}best={L,g:mg,m}}
             left.delete(n);clearTimeout(t2);if(left.size)t2=setTimeout(end,500);else end()}
         });
@@ -1769,9 +1832,9 @@ function p2pDB(code,host,onState,opt){
     if(P.temp&&!res)kill(P);
     return res?Object.assign(res,{P}):null;
   };
-  const take=m=>{for(const k in store)delete store[k];Object.assign(store,m.store);hu=m.hu||hu};
+  const take=m=>{const d=Guarda.mesa(m.store,Object.assign({},store));for(const k in store)delete store[k];Object.assign(store,d);hu=typeof m.hu==='string'?m.hu:hu};
   const adopt=r=>{
-    const L=r.L,mine=store['golpe/mesa'],back=ready&&mine?JSON.parse(JSON.stringify(mine)):null;
+    r.m.store=Guarda.mesa(r.m.store,{});const L=r.L,mine=store['golpe/mesa'],back=ready&&mine?JSON.parse(JSON.stringify(mine)):null;
     if(host||parked){shut();if(peer!==r.P)kill(peer)}
     r.P.temp=false;peer=r.P;host=false;parked=false;g=r.g;met=true;seek=0;bye=0;gen++;link=L;heard=Date.now();role();
     const wire=m=>{
@@ -1892,7 +1955,7 @@ function p2pDB(code,host,onState,opt){
     here:()=>{const s=new Set([me()]);conns.forEach(c=>{if(c.open&&c.who&&Date.now()-(c.at||0)<10000)s.add(c.who)});return s},
     close(){dead=true;clearInterval(beat);shut();kill(peer)}};
 }
-const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
+const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Sorte()*24)]).join('');
 const saveRoom=()=>ls.set('amem.sala',room?JSON.stringify({code:room.code,host:room.host,g:room.g||0}):'');
 function leaveRoom(){
   if(db&&db.close)db.close();inflight=0;lastG=null;
@@ -1948,7 +2011,7 @@ function p2pState(st){
 function note(t){$('lobbynote').textContent=t||'';$('gamenote').textContent=t||''}
 const denied='Você está aqui só como leitor. Peça para quem criou a página te convidar como Editor.';
 function fail(e){if(e&&e.code==='stale')return;note(e&&e.code==='invalid_argument'?denied:'Não consegui salvar agora. Tente de novo.')}
-const myId=()=>{let id=ls.get('amem.g.id');if(!id){id='j'+Math.random().toString(36).slice(2,12);ls.set('amem.g.id',id)}return id};
+const myId=()=>{let id=ls.get('amem.g.id');if(!id){id='j'+Sorte().toString(36).slice(2,8)+Sorte().toString(36).slice(2,8);ls.set('amem.g.id',id)}return id};
 let netReady=Promise.resolve();
 async function connect(){
   await netReady;
@@ -2057,7 +2120,7 @@ function startTreino(){
   $('treinonote').textContent='';ls.set('amem.g.name',name);needId();
   const bots=BOTN.filter(b=>b.toLowerCase()!==name.toLowerCase()).slice(0,tcfg.n);
   botMem={};botPlan={};
-  setState(Engine.create([{id:uid,name}].concat(bots.map((b,i)=>({id:'bot'+i,name:b}))),theme,Math.random,gset));persist();render();botSoon();
+  setState(Engine.create([{id:uid,name}].concat(bots.map((b,i)=>({id:'bot'+i,name:b}))),theme,Sorte,gset));persist();render();botSoon();
 }
 function learn(S0,x,N){for(const p of N.players)if(p.id!==uid)Bot.observe(botMem[p.id]=botMem[p.id]||Bot.newMem(),S0,x,N)}
 /* cada robô decide uma vez por janela e espera um pouco, para dar tempo de você reagir primeiro */
@@ -2118,7 +2181,7 @@ function fold(vez){
   for(const p of S.players){
     const d=reacts[p.id];
     if(!d||d.gid!==N.gid||d.win!==N.win)continue;
-    const M=Engine.apply(N,{t:'react',pid:p.id,r:d.r,role:d.role},Math.random,changed);
+    const M=Engine.apply(N,{t:'react',pid:p.id,r:d.r,role:d.role},Sorte,changed);
     if(M){N=M;changed=true}
   }
   if(changed)save(N);
@@ -2252,7 +2315,7 @@ function renderGame(){
     const tag=[S.era&&S.era.k==='exodo'&&!out?'passo '+(S.era.pos[p.id]||0)+' de '+Engine.GOAL:'',!out&&S.era&&S.era.cel?'celeiro '+(S.era.cel[p.id]||0)+' de '+Engine.CEL:'',!out&&S.era&&S.era.hon?'honra '+(S.era.hon[p.id]||0)+' de '+Engine.honMeta(S):'',!out&&S.era&&S.era.dado?'entregou '+(S.era.dado[p.id]||0)+' de '+Engine.DAR:'',S.era&&S.era.k==='reis'&&S.era.king===p.id?'rei · '+S.era.kr+' de '+Engine.KR:'',out?'fora':pend.includes(p.id)?'decidindo':S.passed.includes(p.id)?'passou':''].filter(Boolean).join(' · ');
     const d=(prevCoins[p.id]!=null)?p.coins-prevCoins[p.id]:0;if(d)deltas.push([i,d]);
     return '<div class="pl'+(turn?' turn':'')+(out?' out':'')+'">'+av(p.id)+'<span class="nm"><b>'+esc(p.name)+'</b>'+(()=>{const n=[online&&p.id===uid?'você':'',mode==='treino'&&p.id!==uid?'robô':'',tag].filter(Boolean).join(' · ');return n?'<small'+(/decidindo$/.test(tag)?' class="wait"':'')+'>'+n+'</small>':''})()+'</span>'+
-      p.cards.map(c=>c.dead?'<span class="slot dead" title="'+RN(c.r)+'">'+pt(c.r,curTheme())+'</span>':'<span class="slot" aria-label="carta fechada"></span>').join('')+
+      p.cards.map(c=>c.dead?'<span class="slot dead" title="'+RN(c.r)+'">'+pt(c.r,curTheme())+'</span>':'<span class="slot" role="img" aria-label="carta fechada"></span>').join('')+
       '<span class="coins" aria-label="'+p.coins+' '+T().coin[1]+'">'+coinIc()+' <b>'+p.coins+'</b></span>'+
       (!online&&!out&&S.st!=='over'?'<button class="x" data-priv="'+p.id+'" aria-label="Ver cartas de '+esc(p.name)+'">'+ic('eye')+'</button>':'')+'</div>';
   }).join(''));
@@ -2611,7 +2674,7 @@ document.addEventListener('click',e=>{
     Snd.play('tap');$('nomenote').textContent='';ls.set('amem.g.name',n);$('myname').value=n;$('tname').value=n;editName=false;closeJogar();
     if(mode==='online'&&db&&room)join();return render()}
   if(d.editname||b.id==='semconta'){Snd.play('tap');$('ajustes').hidden=true;$('popov').hidden=true;openJogar('nome');return}
-  if(b.id==='start'){if(db&&isAdm()&&lobby.length>=2&&lobby.length<=6)save(Engine.create(lobby.map(p=>({id:p.id,name:p.name})),theme,Math.random,gset));return}
+  if(b.id==='start'){if(db&&isAdm()&&lobby.length>=2&&lobby.length<=6)save(Engine.create(lobby.map(p=>({id:p.id,name:p.name})),theme,Sorte,gset));return}
   if(b.id==='startlocal')return startLocal();
   if(b.id==='starttreino')return startTreino();
   if(d.nb){tcfg.n=+d.nb;ls.set('amem.tcfg',JSON.stringify(tcfg));Snd.play('tap');return render()}
@@ -2636,7 +2699,7 @@ document.addEventListener('click',e=>{
   if(d.target&&ui.pick)return play({t:'act',pid:turnId,a:ui.pick,target:d.target});
   if(d.react){Snd.play('tap');return play({t:'react',pid:d.pid,r:d.react,role:d.role})}
   if(b.id==='allpass'){
-    let N=S,n=0;for(const id of Engine.responders(S)){const M=Engine.apply(N,{t:'react',pid:id,r:'pass'},Math.random,n>0);if(M){N=M;n++}}
+    let N=S,n=0;for(const id of Engine.responders(S)){const M=Engine.apply(N,{t:'react',pid:id,r:'pass'},Sorte,n>0);if(M){N=M;n++}}
     if(n){setState(N);persist()}return render();
   }
   if(d.priv){ui.priv={pid:d.priv,open:false};Snd.play('tap');return render()}
