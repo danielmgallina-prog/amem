@@ -1,5 +1,13 @@
 # (chave em português, inglês, espanhol, francês). Chave terminada em ~ casa pelo começo do texto.
 ROWS = [
+    ('. Ganha quem ficar por último com carta.','. The last one holding a card wins.','. Gana quien quede último con cartas.','. Le dernier avec une carte gagne.'),
+    ('Botão de ações','Action button','Botón de acciones','Bouton d’actions'),
+    ('Segure e arraste','Hold and drag','Mantén y arrastra','Maintiens et glisse'),
+    ('Leve o dedo até a ação e solte. Soltar fora fecha.','Move your finger to the action and let go. Let go outside to close.','Lleva el dedo a la acción y suelta. Soltar fuera lo cierra.','Amène le doigt sur l’action et relâche. Relâcher ailleurs ferme.'),
+    ('Ou só toque','Or just tap','O solo toca','Ou touche simplement'),
+    ('O primeiro toque na ação mostra o nome. O segundo joga.','The first tap on the action shows its name. The second plays it.','El primer toque en la acción muestra el nombre. El segundo juega.','Le premier appui sur l’action montre son nom. Le deuxième la joue.'),
+    ('Ação apagada','Faded action','Acción apagada','Action grisée'),
+    ('É a que você não pode fazer agora.','You can’t do it right now.','No puedes hacerla ahora.','Tu ne peux pas la faire maintenant.'),
     ('Ver cartas','See cards','Ver cartas','Voir les cartes'),
     ('Esconder','Hide','Ocultar','Cacher'),
     ('Virar carta','Flip card','Girar carta','Retourner la carte'),

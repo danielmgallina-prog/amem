@@ -797,6 +797,13 @@ img.cv,.erab img{object-fit:contain!important;background:none!important;border-r
 .fmh b small{display:block;margin-top:4px;font-family:inherit;font-size:16px;font-weight:600;color:#d9ccff}
 .ic.mo{display:inline-block;width:1.3em;height:1.3em;background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat;vertical-align:-.28em;flex:none}
 #game .coins .ic.mo{width:21px;height:21px}.avl .ic.mo,.rdl .ic.mo{width:18px;height:18px}
+.lqm{position:relative;height:202px;margin:2px 0 4px}
+.lqm span,.lqm i{position:absolute;left:50%;bottom:28px;width:40px;height:40px;margin:0 0 -20px -20px;border-radius:50%;background:var(--sf2);display:flex;align-items:center;justify-content:center}
+.lqm span{transform:translate(var(--x),var(--y))}.lqm img{width:22px;height:22px;display:block}
+.lqm .on{width:52px;height:52px;margin:0 0 -26px -26px;background:var(--ac);box-shadow:0 0 0 3px #fff}.lqm .on img{width:28px;height:28px;filter:brightness(0)}
+.lqm .off{opacity:.35}
+.lqm i{width:56px;height:56px;margin:0 0 -28px -28px;background:#121212;box-shadow:0 0 0 4px var(--ac)}.lqm i img{width:30px;height:30px}
+.lqn{position:absolute;left:50%;top:0;transform:translateX(-50%);height:32px;padding:0 14px;border-radius:16px;background:#fff;color:#121212;font-size:15px;font-weight:700;display:flex;align-items:center;white-space:nowrap}
 /* ---- celular baixo (ou navegador com barras grandes): tudo que se toca cabe na tela ---- */
 @media (max-height:760px) and (max-width:600px){
 #game #players:has(>.pl:nth-child(4)){grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 4px;padding:6px}
@@ -1694,6 +1701,10 @@ function renderHome(){
 }
 
 let rgTab='basico',rgEra='';
+/* o leque em miniatura na ajuda, com a Arrecadação apontada e a Assembleia apagada */
+function lequeHTML(){
+  const L=['renda','ajuda','extorquir','imposto','trocar','assassinar','golpe'],R=106;
+  return '<div class="lqm" aria-hidden="true"><b class="lqn">'+esc(TH.crente.acts.imposto)+' +3</b>'+L.map((k,i)=>{const a=Math.PI*(1-i/(L.length-1)),on=k==='imposto';return '<span class="'+(on?'on':k==='golpe'?'off':'')+'" style="--x:'+(R*Math.cos(a)).toFixed(1)+'px;--y:'+(-R*Math.sin(a)).toFixed(1)+'px"><img src="img/ui/ac-'+ACI[k]+'.png" alt=""></span>'}).join('')+'<i><img src="img/ui/ic-acoes.png" alt=""></i></div>'}
 function renderRules(){
   const th=curTheme(),t=TH.crente,G=Engine.setOf(S&&S.phase==='play'?S:{set:gset}),k=th+'|'+G.roles.join()+'|'+rgTab+'|'+rgEra+'|'+!!(S&&S.phase==='play');
   if($('regras').dataset.k===k)return;$('regras').dataset.k=k;$('regras').classList.add('cm');
@@ -1703,6 +1714,7 @@ function renderRules(){
   const pan=(tit,body)=>'<div class="cfb rgp"><p class="trt">'+tit+'</p>'+body+'</div>';
   let h='<button class="back" '+(rgTab==='eras'&&rgEra&&!(S&&S.phase==='play')?'data-rgera="lista"':'data-tab="jogo"')+'>‹ Voltar</button><h1>Como jogar</h1><div class="rgs">'+[['basico','Básico'],['cartas','Cartas'],['eras','Eras']].map(q=>'<button data-rg="'+q[0]+'" aria-pressed="'+(rgTab===q[0])+'">'+q[1]+'</button>').join('')+'</div>';
   if(rgTab==='basico')h+='<p class="rgo">Cada um começa com 2 cartas fechadas e 2 '+c[1]+'. Ganha quem ficar por último com carta.</p>'+
+    pan('Botão de ações',lequeHTML()+'<div class="rgl"><span class="cft"><b>Segure e arraste</b><small>Leve o dedo até a ação e solte. Soltar fora fecha.</small></span></div><div class="rgl"><span class="cft"><b>Ou só toque</b><small>O primeiro toque na ação mostra o nome. O segundo joga.</small></span></div><div class="rgl"><span class="cft"><b>Ação apagada</b><small>É a que você não pode fazer agora.</small></span></div>')+
     pan('Na sua vez, escolha uma ação',ac('renda','Ninguém bloqueia','+1')+ac('ajuda',D+' bloqueia','+2')+ac('imposto','Só '+D,'+3')+ac('extorquir','Só '+C+': pega 2 de alguém. '+C+' ou '+E+' bloqueiam','+2')+ac('assassinar','Só '+A+': o alvo perde uma carta. '+Q+' bloqueia','−3')+ac('trocar','Só '+E+': troca cartas com o baralho','')+ac('golpe','O alvo perde uma carta. Ninguém bloqueia. Com 10 '+c[1]+' é obrigatória','−10'))+
     pan('Blefe','<p class="rgt">Você pode dizer que é qualquer carta, tendo ou não. Bloqueio também pode ser blefe.</p>')+
     pan('Amém?','<p class="rgt">Aqui, “Amém?” quer dizer “duvido”. Se a pessoa blefou, ela perde uma carta. Se falou a verdade, quem perde é você, e ela troca a carta mostrada por outra do baralho.</p>')+
