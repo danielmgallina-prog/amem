@@ -2123,40 +2123,36 @@ function startTreino(){
   setState(Engine.create([{id:uid,name}].concat(bots.map((b,i)=>({id:'bot'+i,name:b}))),theme,Sorte,gset));persist();render();botSoon();
 }
 function learn(S0,x,N){for(const p of N.players)if(p.id!==uid)Bot.observe(botMem[p.id]=botMem[p.id]||Bot.newMem(),S0,x,N)}
-/* cada robô decide uma vez por janela e espera um pouco, para dar tempo de você reagir primeiro */
+/* Ritmo dos robôs. O relógio de cada decisão só começa a correr com a tela livre, sem aviso por cima, e nunca há dois robôs
+   colados um no outro. Se você também pode responder, eles esperam bem mais antes de duvidar ou bloquear. */
+const RITMO={vez:[2600,1200],passa:[1500,1700],responde:[2400,1200],comvoce:[6000,2000],resto:[1900,900],pausa:800,antes:1900};
+let botJan='',botIni=0,botUlt=0,botV='';
+function botEspera(pl,hum){
+  const x=pl.x,f=!Engine.alive(Engine.P(S,uid))?.5:1;   // você já saiu: o resto anda na metade do tempo
+  const t=x.t==='react'?(x.r==='pass'?RITMO.passa:hum?RITMO.comvoce:RITMO.responde):S.st==='turn'?RITMO.vez:RITMO.resto;
+  return f*(t[0]+pl.n*t[1])}
 function botSoon(){
   clearTimeout(botT);
   if(mode!=='treino'||!S||S.phase!=='play'||S.st==='over')return;
-  const now=Date.now(),all=Bot.pending(S),hum=all.includes(uid);let next=0;
+  const now=Date.now(),all=Bot.pending(S),hum=all.includes(uid),jan=S.gid+':'+S.win+':'+S.st,v=S.gid+':'+S.v;
+  if(jan!==botJan){botJan=jan;botIni=now}
+  if(v!==botV){botV=v;botUlt=now}
+  if(showing||queue.length||!$('intro').hidden){botIni=botUlt=now;botT=setTimeout(botSoon,200);return}
   if(Object.keys(botPlan).length>300)botPlan={};
+  let next=0,quem=null;
   for(const pid of all){
     if(pid===uid)continue;
-    const k=S.gid+':'+S.win+':'+S.st+':'+pid;let pl=botPlan[k];
-    if(!pl){
-      const x=Bot.move(S,pid,tcfg.lvl,botMem[pid]=botMem[pid]||Bot.newMem(),Math.random)||Bot.safe(S,pid);
-      const quiet=x.t==='react'&&x.r==='pass';
-      const out=!Engine.alive(Engine.P(S,uid))?.3:1;   // você já saiu: os robôs resolvem o resto bem mais rápido
-      pl=botPlan[k]={x,at:now+out*(quiet?500+Math.random()*800:x.t==='react'?(hum?2200:1200)+Math.random()*900:1100+Math.random()*900)};
-    }
-    if(!next||pl.at<next)next=pl.at;
+    const k=jan+':'+pid;
+    const pl=botPlan[k]||(botPlan[k]={x:Bot.move(S,pid,tcfg.lvl,botMem[pid]=botMem[pid]||Bot.newMem(),Math.random)||Bot.safe(S,pid),n:Math.random()});
+    const at=Math.max(botIni+botEspera(pl,hum),botUlt+(pl.x.t==='react'&&pl.x.r!=='pass'?RITMO.antes:RITMO.pausa));
+    if(!next||at<next){next=at;quem=pid}
   }
-  if(next)botT=setTimeout(botRun,Math.max(60,next-Date.now()));
-}
-function botRun(){
-  if(mode!=='treino'||!S||S.phase!=='play'||S.st==='over')return;
-  if(showing||queue.length||!$('intro').hidden){botT=setTimeout(botRun,350);return}
-  const now=Date.now();
-  for(const pid of Bot.pending(S)){
-    if(pid===uid)continue;
-    const k=S.gid+':'+S.win+':'+S.st+':'+pid,pl=botPlan[k];
-    if(!pl||pl.at>now)continue;
-    delete botPlan[k];
-    let x=pl.x,N=Engine.apply(S,x);
-    if(!N){x=Bot.safe(S,pid);N=x&&Engine.apply(S,x)}
-    if(N){learn(S,x,N);setState(N);persist();render()}
-    break;
-  }
-  botSoon();
+  if(!quem)return;
+  if(next>now){botT=setTimeout(botSoon,Math.min(400,next-now));return}
+  const k=jan+':'+quem;let x=botPlan[k].x,N=Engine.apply(S,x);delete botPlan[k];
+  if(!N){x=Bot.safe(S,quem);N=x&&Engine.apply(S,x)}
+  if(N){learn(S,x,N);setState(N);persist();render()}
+  botT=setTimeout(botSoon,N?60:400);
 }
 function join(){
   const name=clean($('myname').value);
