@@ -42,11 +42,11 @@ http.createServer((req, res) => {
       res.writeHead(200, { 'content-type': extra, 'cache-control': 'max-age=3600' }); res.end(buf);
     });
   }
-  const img = /^\/img\/([a-z-]+\.webp)$/.exec(url);
+  const img = /^\/img\/((?:ui\/)?[a-z0-9-]+\.(?:webp|png))$/.exec(url);
   if (img) {
     return fs.readFile(path.join(__dirname, 'img', img[1]), (err, buf) => {
       if (err) { res.writeHead(404); return res.end(); }
-      res.writeHead(200, { 'content-type': 'image/webp', 'cache-control': 'max-age=3600' }); res.end(buf);
+      res.writeHead(200, { 'content-type': img[1].endsWith('.png') ? 'image/png' : 'image/webp', 'cache-control': 'max-age=3600' }); res.end(buf);
     });
   }
   res.writeHead(404); res.end();

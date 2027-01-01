@@ -10,12 +10,12 @@ Jogo de cartas de blefe para 2 a 6 pessoas, cada um no seu celular. Você diz qu
 - Três jeitos de jogar: vários celulares (mesa com código de 4 letras), um celular passando de mão em mão e treino contra robôs em três níveis.
 - Seis eras, todas liberadas: Gênesis, Êxodo, Reis, Exílio, Atos e Hoje. Cada era tem cinco personagens e um par de cartas próprio.
 - Na era Hoje, quem cria a mesa escolhe as cartas: Clássico, os pacotes Reforma, Missões e Avivamento, sorteio ou carta por carta.
-- A moeda da partida é o talento em todas as eras.
-- Quatro idiomas (português, inglês, espanhol e francês) e instalação como aplicativo no celular.
+- Cada era bíblica tem regra, moeda e jeito de vencer próprios. Hoje é o jogo base.
+- Quatro idiomas (português, inglês, espanhol e francês; os textos das regras de cada era ainda estão só em português) e instalação como aplicativo no celular.
 
 ## O que ainda não entrou
 
-- Conta e login, dracmas, loja, ligas, ranqueado, ofensiva, baús e coleção.
+- Conta e login, dracmas, loja, ligas, ranqueado, ofensiva e coleção.
 - A regra dos lados do pacote Reforma (Renovado e Tradicional, mudar de lado e reserva). Hoje o pacote só troca a Missionária pelo Presbítero.
 - As telas novas do aplicativo (barra de baixo, perfil, loja). A interface atual é a do jogo de mesa.
 
